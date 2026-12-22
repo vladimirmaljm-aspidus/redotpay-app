@@ -1,0 +1,197 @@
+"use client";
+
+import { useState } from "react";
+import { Check, Copy } from "lucide-react";
+import { useRdp } from "@/lib/redotpay/store";
+import { fmtAmount } from "@/lib/redotpay/format";
+import { ScreenHeader, HeaderAction } from "../ScreenHeader";
+import { CircleHelp } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+export function DepositDetailScreen() {
+  const tx = useRdp((s) => s.activeTx);
+  const showToast = useRdp((s) => s.showToast);
+  const [tab, setTab] = useState<"status" | "details">("status");
+
+  if (!tx || tx.kind !== "deposit") return null;
+
+  const copy = (label: string, value: string) => {
+    try {
+      navigator.clipboard.writeText(value);
+      showToast(`${label} copied`);
+    } catch {
+      showToast(`Copy not available`);
+    }
+  };
+
+  return (
+    <div className="rdp-screen-in flex min-h-full flex-col bg-black">
+      <ScreenHeader
+        title=""
+        actions={
+          <HeaderAction label="Help" onClick={() => showToast("Help center")}>
+            <CircleHelp className="h-[18px] w-[18px] text-white" strokeWidth={1.8} />
+          </HeaderAction>
+        }
+      />
+
+      <div className="flex-1 px-4 pb-32">
+        {/* ---------- Hero ---------- */}
+        <section className="flex flex-col items-center gap-2 border-b border-white/[0.08] pb-6 pt-4">
+          <span className="flex h-[64px] w-[64px] items-center justify-center rounded-full bg-[#1C1C1E]">
+            <span className="text-[32px] font-light text-white">+</span>
+          </span>
+          <h1 className="text-[18px] font-semibold text-white">Deposit details</h1>
+          <p className="text-[32px] font-bold tracking-tight text-white">
+            {fmtAmount(tx.amount)} {tx.currency}
+          </p>
+          <p className="text-[14px] font-medium text-[#F29900]">
+            {tx.status === "Pending" ? "Processing" : tx.status}
+          </p>
+        </section>
+
+        {/* ---------- Segmented toggle ---------- */}
+        <div className="flex gap-1 rounded-full bg-[#1C1C1E] p-1 my-4">
+          <button
+            onClick={() => setTab("status")}
+            className={cn(
+              "h-10 flex-1 rounded-full text-[14px] font-semibold transition-colors",
+              tab === "status" ? "bg-[#F8F8FA] text-black" : "text-[#8E8E93]"
+            )}
+          >
+            Status
+          </button>
+          <button
+            onClick={() => setTab("details")}
+            className={cn(
+              "h-10 flex-1 rounded-full text-[14px] font-semibold transition-colors",
+              tab === "details" ? "bg-[#F8F8FA] text-black" : "text-[#8E8E93]"
+            )}
+          >
+            Details
+          </button>
+        </div>
+
+        {tab === "status" ? (
+          /* ---------- Timeline ---------- */
+          <section className="flex flex-col">
+            {(tx.timeline ?? []).map((step, i) => (
+              <div key={step.title} className="flex gap-3.5">
+                <div className="flex flex-col items-center">
+                  <span className="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full bg-[#34C759]">
+                    <Check className="h-[14px] w-[14px] text-white" strokeWidth={3} />
+                  </span>
+                  {i < (tx.timeline?.length ?? 0) - 1 && (
+                    <span className="w-[2px] flex-1 bg-[#1C1C1E]" />
+                  )}
+                </div>
+                <div className={cn("flex-1", i < (tx.timeline?.length ?? 0) - 1 && "pb-6")}>
+                  <p className="text-[15.5px] font-semibold text-white">
+                    {step.title}
+                  </p>
+                  <p className="mt-0.5 text-[12.5px] text-[#8E8E93]">{step.time}</p>
+                  <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#8E8E93]">
+                    {step.desc}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </section>
+        ) : (
+          /* ---------- Details ---------- */
+          <section className="flex flex-col gap-4">
+            <div>
+              <h2 className="pb-1 text-[17px] font-semibold text-white">
+                Funding summary
+              </h2>
+              <div>
+                <KVRow
+                  label="Deposit amount"
+                  value={`${tx.amount.toLocaleString("en-US", {
+                    minimumFractionDigits: 2,
+                  })} ${tx.currency}`}
+                />
+                <KVRow
+                  label="Platform fee"
+                  value={`${(tx.platformFee ?? 0).toLocaleString("en-US", {
+                    minimumFractionDigits: 2,
+                  })} ${tx.currency}`}
+                />
+              </div>
+            </div>
+
+            <div>
+              <h2 className="pb-1 text-[17px] font-semibold text-white">
+                Transaction details
+              </h2>
+              <div>
+                <KVRow label="Type" value={tx.depositType ?? "—"} />
+                <KVRow label="Method" value={tx.method ?? "—"} />
+                {tx.orderId && (
+                  <KVRow
+                    label="Order ID"
+                    value={tx.orderId}
+                    copyable
+                    onCopy={() => copy("Order ID", tx.orderId!)}
+                  />
+                )}
+                {tx.channelTxId && (
+                  <KVRow
+                    label="Channel Tx ID"
+                    value={tx.channelTxId}
+                    copyable
+                    onCopy={() => copy("Channel Tx ID", tx.channelTxId!)}
+                  />
+                )}
+                <KVRow label="Remittance" value={tx.remittance ?? "—"} />
+                <KVRow label="Created at" value={tx.createdAt ?? "—"} />
+                <KVRow
+                  label="Status"
+                  value={tx.status === "Pending" ? "Processing" : tx.status}
+                  valueClass="text-[#F29900]"
+                />
+              </div>
+            </div>
+          </section>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function KVRow({
+  label,
+  value,
+  copyable,
+  onCopy,
+  valueClass,
+}: {
+  label: string;
+  value: string;
+  copyable?: boolean;
+  onCopy?: () => void;
+  valueClass?: string;
+}) {
+  return (
+    <div className="flex items-start justify-between gap-4 border-b border-white/[0.06] py-3.5 last:border-b-0">
+      <span className="shrink-0 text-[14px] text-[#8E8E93]">{label}</span>
+      <span
+        className={cn(
+          "flex min-w-0 items-center gap-1.5 break-all text-right text-[13.5px] font-medium text-white",
+          valueClass
+        )}
+      >
+        {value}
+        {copyable && (
+          <button
+            onClick={onCopy}
+            aria-label={`Copy ${label}`}
+            className="shrink-0 active:opacity-60"
+          >
+            <Copy className="h-3.5 w-3.5 text-[#8E8E93]" strokeWidth={2} />
+          </button>
+        )}
+      </span>
+    </div>
+  );
+}

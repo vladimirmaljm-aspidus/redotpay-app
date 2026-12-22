@@ -1,0 +1,147 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { Download } from "lucide-react";
+import { useRdp } from "@/lib/redotpay/store";
+import { fmtAmount, fmtShortTime, groupByDay } from "@/lib/redotpay/format";
+import { statusColor } from "../brand";
+import { TxIcon } from "../ui/TxIcon";
+import { ScreenHeader, HeaderAction } from "../ScreenHeader";
+import { cn } from "@/lib/utils";
+
+type TypeFilter = "All Types" | "Card" | "Deposit";
+type CurrencyFilter = "All currencies" | "AED" | "EUR";
+
+export function TransactionsScreen() {
+  const data = useRdp((s) => s.data);
+  const openScreen = useRdp((s) => s.openScreen);
+  const showToast = useRdp((s) => s.showToast);
+  const [typeFilter, setTypeFilter] = useState<TypeFilter>("All Types");
+  const [currencyFilter, setCurrencyFilter] = useState<CurrencyFilter>("All currencies");
+
+  const filtered = useMemo(() => {
+    if (!data) return [];
+    return data.transactions.filter((t) => {
+      if (typeFilter === "Card" && t.kind !== "card") return false;
+      if (typeFilter === "Deposit" && t.kind !== "deposit") return false;
+      if (currencyFilter !== "All currencies" && t.currency !== currencyFilter)
+        return false;
+      return true;
+    });
+  }, [data, typeFilter, currencyFilter]);
+
+  const groups = useMemo(() => groupByDay(filtered), [filtered]);
+
+  if (!data) return null;
+
+  return (
+    <div className="rdp-screen-in flex min-h-full flex-col bg-black">
+      <ScreenHeader
+        title="Transactions"
+        actions={
+          <HeaderAction
+            label="Export"
+            onClick={() => showToast("Statement exported")}
+          >
+            <Download className="h-[17px] w-[17px] text-white" strokeWidth={1.8} />
+          </HeaderAction>
+        }
+      />
+
+      {/* Filter chips */}
+      <div className="flex gap-2.5 px-4 pb-2 pt-3">
+        <FilterChip
+          label={typeFilter}
+          onClick={() => {
+            // cycle: All → Card → Deposit
+            setTypeFilter(
+              typeFilter === "All Types" ? "Card" : typeFilter === "Card" ? "Deposit" : "All Types"
+            );
+          }}
+        />
+        <FilterChip
+          label={currencyFilter}
+          onClick={() => {
+            setCurrencyFilter(
+              currencyFilter === "All currencies"
+                ? "AED"
+                : currencyFilter === "AED"
+                  ? "EUR"
+                  : "All currencies"
+            );
+          }}
+        />
+        <FilterChip label="Date" onClick={() => showToast("Select date range")} />
+      </div>
+
+      {/* Grouped list */}
+      <div className="flex-1 px-4 pb-32">
+        {groups.length === 0 && (
+          <p className="py-16 text-center text-[14px] text-[#8E8E93]">
+            No transactions match the filters
+          </p>
+        )}
+        {groups.map((g) => (
+          <section key={g.day} className="mb-1">
+            <p className="pb-1 pt-4 text-[14.5px] font-bold text-white">
+              {g.day}
+            </p>
+            {g.items.map((tx) => (
+              <button
+                key={tx.id}
+                onClick={() =>
+                  openScreen(
+                    tx.kind === "deposit" ? "deposit-detail" : "tx-detail",
+                    tx
+                  )
+                }
+                className="flex w-full items-center gap-3 py-3 text-left active:opacity-70"
+              >
+                <TxIcon icon={tx.icon} size={44} />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[15px] font-semibold text-white">
+                    {tx.merchant}
+                  </p>
+                  {tx.cardLast4 && (
+                    <p className="mt-0.5 text-[12.5px] text-[#8E8E93]">
+                      ·· {tx.cardLast4}
+                    </p>
+                  )}
+                  <p className="mt-0.5 text-[12.5px] text-[#8E8E93]">
+                    {fmtShortTime(tx.timestamp)}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p className="text-[15px] font-semibold text-white">
+                    {fmtAmount(tx.amount)} {tx.currency}
+                  </p>
+                  <p
+                    className={cn(
+                      "mt-0.5 text-[12px] font-medium",
+                      statusColor(tx.status)
+                    )}
+                  >
+                    {tx.status}
+                  </p>
+                </div>
+              </button>
+            ))}
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function FilterChip({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button
+      onClick={onClick}
+      className="rdp-chip flex h-9 shrink-0 items-center px-4 active:opacity-70"
+    >
+      <span className="whitespace-nowrap text-[13px] font-medium text-white">
+        {label}
+      </span>
+    </button>
+  );
+}

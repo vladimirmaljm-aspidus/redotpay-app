@@ -1,0 +1,227 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-jakarta);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+}
+
+:root {
+  --radius: 1rem;
+
+  /* ============================================================
+     RedotPay design tokens — extracted 1:1 from the real app
+     ============================================================ */
+  --rdp-bg: #000000;            /* pure black canvas */
+  --rdp-surface: #1c1c1e;       /* dark gray circles, buttons, tiles */
+  --rdp-surface-2: #2a2a2c;     /* elevated surface (chips, secondary) */
+  --rdp-red: #eb0028;           /* signature red — Scan, active nav, brand */
+  --rdp-red-dark: #c60020;      /* pressed / gradient end */
+  --rdp-text: #ffffff;
+  --rdp-text-2: #8e8e93;        /* secondary gray */
+  --rdp-text-3: #48484a;        /* tertiary / placeholder */
+  --rdp-orange: #f29900;        /* Authorized / Pending / Processing */
+  --rdp-green: #34c759;         /* Cleared / success */
+  --rdp-card: #7085cb;          /* periwinkle RedotPay Visa card */
+  --rdp-usdt: #26a17b;          /* Tether teal */
+  --rdp-white-btn: #f8f8fa;     /* off-white primary CTA */
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html,
+  body {
+    font-family: var(--font-jakarta), system-ui, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+  }
+}
+
+/* ============================================================
+   RedotPay component utilities
+   ============================================================ */
+
+/* Dark circular icon button (header, action circles) */
+.rdp-circle {
+  background: var(--rdp-surface);
+  border-radius: 9999px;
+}
+
+/* Pill chip (filters, invite button) */
+.rdp-chip {
+  background: var(--rdp-surface);
+  border-radius: 9999px;
+}
+.rdp-chip-active {
+  background: #f8f8fa;
+  color: #000;
+}
+
+/* Card surface with large radius */
+.rdp-card {
+  background: var(--rdp-surface);
+  border-radius: 24px;
+}
+
+/* Primary white pill CTA ("Send now", "Deposit", "OK") */
+.rdp-btn-white {
+  background: var(--rdp-white-btn);
+  color: #000;
+  border-radius: 9999px;
+  font-weight: 600;
+}
+.rdp-btn-white:active {
+  opacity: 0.85;
+}
+
+/* Signature red circle button (Scan) — solid brand red */
+.rdp-btn-red {
+  background: #eb0028;
+  border-radius: 9999px;
+}
+.rdp-btn-red:active {
+  background: #c60020;
+}
+
+/* Floating bottom nav pill */
+.rdp-navpill {
+  background: rgba(28, 28, 30, 0.92);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* Section title — semibold white */
+.rdp-h2 {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--rdp-text);
+  letter-spacing: -0.01em;
+}
+
+/* Hide scrollbars but keep scroll */
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.hide-scrollbar::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  background: transparent;
+}
+
+/* Horizontal scroll row without scrollbar */
+.rdp-scroll-x {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+.rdp-scroll-x > * {
+  scroll-snap-align: start;
+}
+
+/* Safe-area utilities for notched / Dynamic Island devices */
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.h-safe-top {
+  height: env(safe-area-inset-top, 0px);
+}
+.h-safe-bottom {
+  height: env(safe-area-inset-bottom, 0px);
+}
+
+/* Animations */
+@keyframes rdp-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.rdp-fade-up {
+  animation: rdp-fade-up 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes rdp-screen-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+.rdp-screen-in {
+  animation: rdp-screen-in 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes rdp-pulse-soft {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+.rdp-pulse {
+  animation: rdp-pulse-soft 1.4s ease-in-out infinite;
+}
+
+/* Promo gradient (dark blue → maroon diagonal, like reference) */
+.rdp-promo-gradient {
+  background: linear-gradient(
+    115deg,
+    #1a2547 0%,
+    #241f52 40%,
+    #3c1c44 70%,
+    #4d1c2e 100%
+  );
+}
+
+/* PRO banner gradient (blue to red) */
+.rdp-pro-gradient {
+  background: linear-gradient(100deg, #1d2f6e 0%, #4a1e5a 55%, #8f1030 100%);
+}
+
+/* Respect users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
