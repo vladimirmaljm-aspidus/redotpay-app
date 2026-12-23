@@ -27,13 +27,16 @@ const TABS: {
  * with Home | Card | Recipients | Assets, plus a DETACHED circular
  * Trade button on the right (icon + label inside the circle).
  * Active tab sits on a neutral gray pill with a brand-red glyph.
+ * The bar docks nearly flush with the screen bottom (8px) — like
+ * the original, it overlaps the iOS home-indicator zone instead of
+ * floating above the safe-area inset.
  */
 export function BottomNav() {
   const tab = useRdp((s) => s.tab);
   const setTab = useRdp((s) => s.setTab);
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 px-3 pb-[8px]">
       {/* Main pill: 4 tabs */}
       <nav
         className="rdp-navbar pointer-events-auto flex max-w-[78%] flex-1 items-stretch px-1.5 py-1.5"
