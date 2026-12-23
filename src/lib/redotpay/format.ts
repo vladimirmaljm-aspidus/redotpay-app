@@ -60,11 +60,12 @@ export function fmtDayGroup(ts: string): string {
   });
 }
 
-/** Group transactions by day, newest first. */
-export function groupByDay(
-  txs: { id: string; timestamp: string }[]
-): { day: string; items: typeof txs }[] {
-  const groups: { day: string; items: typeof txs }[] = [];
+/** Group transactions by day, newest first (generic — keeps the
+    full Transaction type through grouping). */
+export function groupByDay<T extends { id: string; timestamp: string }>(
+  txs: T[]
+): { day: string; items: T[] }[] {
+  const groups: { day: string; items: T[] }[] = [];
   for (const tx of txs) {
     const day = fmtDayGroup(tx.timestamp);
     const last = groups[groups.length - 1];
