@@ -458,3 +458,21 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ============================================================
+   Bottom sheets (token / currency pickers, confirm dialogs)
+   ============================================================ */
+@keyframes rdp-sheet-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.rdp-sheet-fade {
+  animation: rdp-sheet-fade 0.22s ease both;
+}
+@keyframes rdp-sheet-up {
+  from { transform: translateY(60%); opacity: 0.6; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.rdp-sheet-up {
+  animation: rdp-sheet-up 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+}

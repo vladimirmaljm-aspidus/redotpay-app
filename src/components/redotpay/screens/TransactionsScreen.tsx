@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Download } from "lucide-react";
+import { Download, Check, CalendarDays } from "lucide-react";
 import { useRdp } from "@/lib/redotpay/store";
 import { fmtAmount, fmtShortTime, groupByDay } from "@/lib/redotpay/format";
 import { statusColor } from "../brand";
@@ -9,9 +9,11 @@ import { TxIcon } from "../ui/TxIcon";
 import { PullToRefresh } from "../ui/PullToRefresh";
 import { ScreenHeader, HeaderAction } from "../ScreenHeader";
 import { cn } from "@/lib/utils";
+import type { Transaction } from "@/lib/redotpay/types";
 
 type TypeFilter = "All Types" | "Card" | "Deposit";
 type CurrencyFilter = "All currencies" | "AED" | "EUR";
+type DateFilter = "Date" | "Dec 22" | "Dec 21" | "Dec 20";
 
 /* Pixel-matched to IMG_7048: 33px chips with #CACACA text on
    #232324, 13.5px bold date headers, 42px #1A1A1A row icons,
@@ -24,6 +26,8 @@ export function TransactionsScreen() {
   const refresh = useRdp((s) => s.refresh);
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("All Types");
   const [currencyFilter, setCurrencyFilter] = useState<CurrencyFilter>("All currencies");
+  const [dateFilter, setDateFilter] = useState<DateFilter>("Date");
+  const [openMenu, setOpenMenu] = useState<"type" | "currency" | "date" | null>(null);
 
   const filtered = useMemo(() => {
     if (!data) return [];
@@ -32,13 +36,42 @@ export function TransactionsScreen() {
       if (typeFilter === "Deposit" && t.kind !== "deposit") return false;
       if (currencyFilter !== "All currencies" && t.currency !== currencyFilter)
         return false;
+      if (dateFilter !== "Date" && !t.timestamp.startsWith(`2026-12-${dateFilter.slice(-2)}`))
+        return false;
       return true;
     });
-  }, [data, typeFilter, currencyFilter]);
+  }, [data, typeFilter, currencyFilter, dateFilter]);
 
   const groups = useMemo(() => groupByDay(filtered), [filtered]);
 
   if (!data) return null;
+
+  /* Export the FILTERED list as a real CSV file, like the app's statement. */
+  const exportCsv = () => {
+    const header = "Date,Time,Description,Card,Amount,Currency,Status\n";
+    const rows = filtered
+      .map((t) =>
+        [
+          t.timestamp.slice(0, 10),
+          fmtShortTime(t.timestamp),
+          `"${t.merchant}"`,
+          t.cardLast4 ? `"•• ${t.cardLast4}"` : "",
+          t.amount.toFixed(2),
+          t.currency,
+          t.status,
+        ].join(",")
+      )
+      .join("\n");
+    const blob = new Blob([header + rows], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const suffix = dateFilter === "Date" ? "all" : dateFilter.replace(" ", "").toLowerCase();
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `redotpay-statement-${suffix}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("Statement exported", "success");
+  };
 
   /* Header + filter chips stay fixed; the list scrolls beneath them with
      its own pull-to-refresh — in the original the P mark appears exactly
@@ -48,39 +81,80 @@ export function TransactionsScreen() {
       <ScreenHeader
         title="Transactions"
         actions={
-          <HeaderAction
-            label="Export"
-            onClick={() => showToast("Statement exported")}
-          >
+          <HeaderAction label="Export" onClick={exportCsv}>
             <Download className="h-[17px] w-[17px] text-[var(--rdp-text)]" strokeWidth={1.8} />
           </HeaderAction>
         }
       />
 
-      {/* Filter chips — 33px tall, #CACACA text (pixel-matched) */}
-      <div className="flex shrink-0 gap-[13px] px-4 pb-2 pt-3">
+      {/* Filter chips — 33px tall, #CACACA text (pixel-matched).
+          Each opens a real dropdown menu now. */}
+      <div className="relative flex shrink-0 gap-[13px] px-4 pb-2 pt-3">
         <FilterChip
           label={typeFilter}
-          onClick={() => {
-            // cycle: All → Card → Deposit
-            setTypeFilter(
-              typeFilter === "All Types" ? "Card" : typeFilter === "Card" ? "Deposit" : "All Types"
-            );
-          }}
+          active={typeFilter !== "All Types"}
+          onClick={() => setOpenMenu(openMenu === "type" ? null : "type")}
         />
         <FilterChip
           label={currencyFilter}
-          onClick={() => {
-            setCurrencyFilter(
-              currencyFilter === "All currencies"
-                ? "AED"
-                : currencyFilter === "AED"
-                  ? "EUR"
-                  : "All currencies"
-            );
-          }}
+          active={currencyFilter !== "All currencies"}
+          onClick={() => setOpenMenu(openMenu === "currency" ? null : "currency")}
         />
-        <FilterChip label="Date" onClick={() => showToast("Select date range")} />
+        <FilterChip
+          label={dateFilter}
+          active={dateFilter !== "Date"}
+          icon={<CalendarDays className="h-[13px] w-[13px]" strokeWidth={2} />}
+          onClick={() => setOpenMenu(openMenu === "date" ? null : "date")}
+        />
+
+        {/* Dropdown menus */}
+        {openMenu && (
+          <>
+            <button
+              aria-label="Close menu"
+              onClick={() => setOpenMenu(null)}
+              className="fixed inset-0 z-[40]"
+            />
+            <div className="rdp-page absolute left-4 right-4 top-[54px] z-[41] rounded-2xl border border-[var(--rdp-border)] py-1.5 shadow-xl">
+              {openMenu === "type" &&
+                (["All Types", "Card", "Deposit"] as TypeFilter[]).map((o) => (
+                  <MenuItem
+                    key={o}
+                    label={o}
+                    selected={typeFilter === o}
+                    onClick={() => {
+                      setTypeFilter(o);
+                      setOpenMenu(null);
+                    }}
+                  />
+                ))}
+              {openMenu === "currency" &&
+                (["All currencies", "AED", "EUR"] as CurrencyFilter[]).map((o) => (
+                  <MenuItem
+                    key={o}
+                    label={o}
+                    selected={currencyFilter === o}
+                    onClick={() => {
+                      setCurrencyFilter(o);
+                      setOpenMenu(null);
+                    }}
+                  />
+                ))}
+              {openMenu === "date" &&
+                (["Date", "Dec 22", "Dec 21", "Dec 20"] as DateFilter[]).map((o) => (
+                  <MenuItem
+                    key={o}
+                    label={o === "Date" ? "All dates" : o}
+                    selected={dateFilter === o}
+                    onClick={() => {
+                      setDateFilter(o);
+                      setOpenMenu(null);
+                    }}
+                  />
+                ))}
+            </div>
+          </>
+        )}
       </div>
 
       {/* Grouped list — own scroller + pull-to-refresh */}
@@ -148,15 +222,62 @@ export function TransactionsScreen() {
   );
 }
 
-function FilterChip({ label, onClick }: { label: string; onClick: () => void }) {
+function FilterChip({
+  label,
+  onClick,
+  active,
+  icon,
+}: {
+  label: string;
+  onClick: () => void;
+  active?: boolean;
+  icon?: React.ReactNode;
+}) {
   return (
     <button
       onClick={onClick}
-      className="flex h-[33px] shrink-0 items-center rounded-full bg-[var(--rdp-surface)] px-[17px] active:opacity-70"
+      className="flex h-[33px] shrink-0 items-center gap-1.5 rounded-full bg-[var(--rdp-surface)] px-[17px] active:opacity-70"
+      aria-haspopup="menu"
+      aria-expanded={false}
     >
-      <span className="whitespace-nowrap text-[13px] font-normal text-[var(--rdp-seg-idle)]">
+      {icon}
+      <span
+        className={cn(
+          "whitespace-nowrap text-[13px] font-normal",
+          active ? "text-[var(--rdp-text)]" : "text-[var(--rdp-seg-idle)]"
+        )}
+      >
         {label}
       </span>
+    </button>
+  );
+}
+
+function MenuItem({
+  label,
+  selected,
+  onClick,
+}: {
+  label: string;
+  selected: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      role="menuitemradio"
+      aria-checked={selected}
+      className="flex w-full items-center justify-between px-4 py-3 text-left active:opacity-70"
+    >
+      <span
+        className={cn(
+          "text-[14.5px]",
+          selected ? "font-semibold text-[var(--rdp-text)]" : "text-[var(--rdp-text-2)]"
+        )}
+      >
+        {label}
+      </span>
+      {selected && <Check className="h-4 w-4 text-[#009393]" strokeWidth={2.4} />}
     </button>
   );
 }

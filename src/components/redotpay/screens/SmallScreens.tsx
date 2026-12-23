@@ -16,36 +16,55 @@ import {
   CircleHelp,
   ChevronRight,
   ChevronDown,
+  Copy,
   Plus,
   ChartLine,
+  UserPlus,
+  Check,
 } from "lucide-react";
 import { useRdp } from "@/lib/redotpay/store";
 import { ScreenHeader } from "../ScreenHeader";
 import { SwapWidget } from "./HomeScreen";
 import { useState } from "react";
 import { UsdtBadge, AedBadge, AvatarBear, RdpLogo } from "../brand";
+import { TokenLogo, UsdBadge, EurBadge, GbpBadge, SarBadge } from "../ui/TokenLogos";
+import { TokenPickerSheet, CurrencyPickerSheet, ConfirmSendSheet, BottomSheet } from "../ui/Sheets";
 import { IconQrFilled } from "../ui/NavIcons";
 import { RoundedQR } from "../ui/RoundedQR";
 
 /* ============================================================
    Send screen — official layout: rate banner, You send /
    Recipient gets, Arrives, Continue CTA, Send to RedotPay
-   user, Recent recipients.
+   user, Recent recipients. Token + currency pickers work;
+   Continue opens the confirm sheet.
    ============================================================ */
 export function SendScreen() {
   const data = useRdp((s) => s.data);
   const showToast = useRdp((s) => s.showToast);
   const openScreen = useRdp((s) => s.openScreen);
+  const localRecipients = useRdp((s) => s.localRecipients);
   const [notional, setNotional] = useState(
     data ? String(data.rates.swapNotional) : "100000"
   );
+  const [fromSymbol, setFromSymbol] = useState("USDT");
+  const [toCode, setToCode] = useState<"AED" | "USD" | "EUR" | "GBP" | "SAR">("AED");
+  const [showTokenPicker, setShowTokenPicker] = useState(false);
+  const [showCurrencyPicker, setShowCurrencyPicker] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
 
   if (!data) return null;
   const { rates, recipients } = data;
+  const allRecipients = [...recipients, ...localRecipients];
   const num = parseFloat(notional.replace(/,/g, "")) || 0;
+
+  const fromAsset = data.assets.find((a) => a.symbol === fromSymbol) ?? data.assets[0];
+  const usdtValue = num * fromAsset.priceUsdt;
+  const feeUsdt = rates.swapFeeUsdt * fromAsset.priceUsdt;
   const gets = Math.max(
     0,
-    Math.round((num - rates.swapFeeUsdt) * rates.usdtAed * 100) / 100
+    Math.round(
+      Math.max(0, usdtValue - feeUsdt) * rates.fiatPerUsdt[toCode] * 100
+    ) / 100
   );
 
   return (
@@ -105,12 +124,16 @@ export function SendScreen() {
           <p className="text-[14px] text-[var(--rdp-text-2)]">You send</p>
           <div className="mt-2 flex items-center justify-between">
             <button
-              onClick={() => showToast("Select token")}
+              onClick={() => setShowTokenPicker(true)}
               className="flex items-center gap-2 rounded-full border border-[var(--rdp-border)] px-3 py-2 active:opacity-70"
               aria-label="Sell token"
             >
-              <UsdtBadge size={30} />
-              <span className="text-[15px] font-semibold text-[var(--rdp-text)]">USDT</span>
+              {fromSymbol === "USDT" ? (
+                <UsdtBadge size={30} />
+              ) : (
+                <TokenLogo symbol={fromSymbol} size={30} />
+              )}
+              <span className="text-[15px] font-semibold text-[var(--rdp-text)]">{fromSymbol}</span>
               <ChevronDown className="h-4 w-4 text-[var(--rdp-text-2)]" strokeWidth={2} />
             </button>
             <input
@@ -136,12 +159,12 @@ export function SendScreen() {
           <p className="text-[14px] text-[var(--rdp-text-2)]">Recipient gets</p>
           <div className="mt-2 flex items-center justify-between">
             <button
-              onClick={() => showToast("Select currency")}
+              onClick={() => setShowCurrencyPicker(true)}
               className="flex items-center gap-2 rounded-full border border-[var(--rdp-border)] px-3 py-2 active:opacity-70"
               aria-label="Receive currency"
             >
-              <AedBadge size={30} />
-              <span className="text-[15px] font-semibold text-[var(--rdp-text)]">AED</span>
+              <FiatBadgeSmall code={toCode} size={30} />
+              <span className="text-[15px] font-semibold text-[var(--rdp-text)]">{toCode}</span>
               <ChevronDown className="h-4 w-4 text-[var(--rdp-text-2)]" strokeWidth={2} />
             </button>
             <p className="text-[34px] font-bold tracking-tight text-[var(--rdp-text)]">
@@ -160,12 +183,35 @@ export function SendScreen() {
 
         {/* Continue CTA */}
         <button
-          onClick={() => showToast("Transfer submitted", "success")}
+          onClick={() => setShowConfirm(true)}
           disabled={num <= 0}
           className="rdp-btn-primary mt-2 h-[52px] w-full text-[16px]"
         >
           Continue
         </button>
+
+        <TokenPickerSheet
+          open={showTokenPicker}
+          onClose={() => setShowTokenPicker(false)}
+          selected={fromSymbol}
+          onSelect={setFromSymbol}
+        />
+        <CurrencyPickerSheet
+          open={showCurrencyPicker}
+          onClose={() => setShowCurrencyPicker(false)}
+          selected={toCode}
+          onSelect={setToCode}
+        />
+        <ConfirmSendSheet
+          open={showConfirm}
+          onClose={() => setShowConfirm(false)}
+          fromSymbol={fromSymbol}
+          fromAmount={num}
+          toCode={toCode}
+          toAmount={gets}
+          feeUsdt={feeUsdt}
+          onConfirmed={() => showToast("Transfer submitted", "success")}
+        />
 
         {/* Send to RedotPay user */}
         <button
@@ -199,7 +245,7 @@ export function SendScreen() {
             </button>
           </div>
           <div className="mt-3 flex items-start gap-5">
-            {recipients.map((r) => (
+            {allRecipients.map((r) => (
               <button
                 key={r.id}
                 onClick={() => showToast(`Send to ${r.name}`)}
@@ -212,7 +258,7 @@ export function SendScreen() {
               </button>
             ))}
             <button
-              onClick={() => showToast("Add recipient")}
+              onClick={() => useRdp.getState().setTab("recipients")}
               className="flex flex-col items-center gap-1.5 active:opacity-70"
               aria-label="Add recipient"
             >
@@ -228,18 +274,39 @@ export function SendScreen() {
   );
 }
 
+/* ---------- Fiat badge dispatcher (send screen) ---------- */
+function FiatBadgeSmall({
+  code,
+  size,
+}: {
+  code: "AED" | "USD" | "EUR" | "GBP" | "SAR";
+  size: number;
+}) {
+  if (code === "AED") return <AedBadge size={size} />;
+  if (code === "USD") return <UsdBadge size={size} />;
+  if (code === "EUR") return <EurBadge size={size} />;
+  if (code === "GBP") return <GbpBadge size={size} />;
+  return <SarBadge size={size} />;
+}
+
 /* ============================================================
    Receive screen — official layout: name + styled QR with center
    badge, Set amount row, Receive from tokens, Payment history.
+   Tap the QR / address to copy; Set amount opens a real sheet.
    ============================================================ */
 export function ReceiveScreen() {
   const showToast = useRdp((s) => s.showToast);
+  const copy = useRdp((s) => s.copy);
   const openScreen = useRdp((s) => s.openScreen);
   const data = useRdp((s) => s.data);
+  const [showAmount, setShowAmount] = useState(false);
+  const [amount, setAmount] = useState("");
+  const [requested, setRequested] = useState<number | null>(null);
   if (!data) return null;
 
   const name = data.profile.name;
   const address = "TQn9Y2khEsLJW1ChVWFMSMeRDow5KcbLSE";
+  const num = parseFloat(amount.replace(/[^0-9.]/g, "")) || 0;
 
   return (
     <div className="rdp-screen-in rdp-page flex min-h-full flex-col">
@@ -277,8 +344,12 @@ export function ReceiveScreen() {
             {name}
           </p>
 
-          <div className="relative mx-auto mt-4 w-max rounded-2xl bg-white p-4">
-            <RoundedQR value={`tron:${address}?token=USDT`} size={188} />
+          <button
+            onClick={() => copy(address, "Address")}
+            className="relative mx-auto mt-4 block w-max rounded-2xl bg-white p-4 active:opacity-80"
+            aria-label="Copy USDT address"
+          >
+            <RoundedQR value={`tron:${address}?token=USDT${requested ? `&amount=${requested}` : ""}`} size={188} />
             {/* Center brand badge — red P mark with a white ring */}
             <span className="absolute left-1/2 top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-[3px] border-white bg-[#EB0028] shadow-lg">
               <img
@@ -288,24 +359,79 @@ export function ReceiveScreen() {
                 draggable={false}
               />
             </span>
-          </div>
+          </button>
 
-          {/* USDT badge under QR */}
-          <div className="mt-4 flex items-center justify-center gap-2">
+          {/* Address + copy (like the real app under the QR) */}
+          <button
+            onClick={() => copy(address, "Address")}
+            className="mx-auto mt-3 flex w-full items-center justify-center gap-1.5 rounded-full bg-[var(--rdp-widget-inset)] px-3 py-2 active:opacity-70"
+            aria-label="Copy USDT address"
+          >
+            <span className="truncate text-[12.5px] text-[var(--rdp-text-2)]">{address}</span>
+            <Copy className="h-3.5 w-3.5 shrink-0 text-[var(--rdp-text)]" strokeWidth={2} />
+          </button>
+
+          {/* USDT badge under QR + requested amount */}
+          <div className="mt-3 flex items-center justify-center gap-2">
             <UsdtBadge size={26} />
             <span className="text-[15px] font-bold text-[#009393]">USDT</span>
+            {requested && (
+              <span className="text-[15px] font-bold text-[var(--rdp-text)]">
+                · {requested.toLocaleString("en-US", { maximumFractionDigits: 2 })} requested
+              </span>
+            )}
           </div>
         </div>
 
         {/* ---------- Set amount row ---------- */}
         <button
-          onClick={() => showToast("Set amount")}
+          onClick={() => {
+            setAmount(requested ? String(requested) : "");
+            setShowAmount(true);
+          }}
           className="mt-3 flex w-full items-center justify-between rounded-2xl bg-[var(--rdp-surface)] px-4 py-4 text-left active:opacity-70"
         >
           <span className="text-[15px] font-medium text-[var(--rdp-text)]">Set amount</span>
           <span className="h-5 w-px bg-[var(--rdp-divider)]" />
-          <span className="text-[13.5px] text-[var(--rdp-text-2)]">Request a specific amount</span>
+          <span className="text-[13.5px] text-[var(--rdp-text-2)]">
+            {requested
+              ? `Requesting ${requested.toLocaleString("en-US", { maximumFractionDigits: 2 })} USDT`
+              : "Request a specific amount"}
+          </span>
         </button>
+
+        {/* Set amount sheet */}
+        <BottomSheet
+          open={showAmount}
+          onClose={() => setShowAmount(false)}
+          title="Request an amount"
+        >
+          <div className="flex items-center gap-3 rounded-2xl bg-[var(--rdp-surface)] px-4 py-4">
+            <UsdtBadge size={30} />
+            <input
+              autoFocus
+              value={amount}
+              onChange={(e) => setAmount(e.target.value.replace(/[^0-9.]/g, ""))}
+              inputMode="decimal"
+              placeholder="0.00"
+              aria-label="Requested USDT amount"
+              className="flex-1 bg-transparent text-right text-[30px] font-bold tracking-tight text-[var(--rdp-text)] outline-none placeholder:text-[var(--rdp-text-3)]"
+            />
+          </div>
+          <button
+            onClick={() => {
+              setRequested(num > 0 ? num : null);
+              setShowAmount(false);
+              showToast(num > 0 ? "Amount set — QR updated" : "Amount cleared");
+            }}
+            className="rdp-btn-primary mt-5 h-[50px] w-full text-[15px]"
+          >
+            {num > 0 ? "Set amount" : "Clear amount"}
+          </button>
+          <p className="pt-3 text-center text-[11.5px] text-[var(--rdp-text-3)]">
+            The QR code includes the requested amount, like the real app.
+          </p>
+        </BottomSheet>
 
         {/* ---------- Receive from ---------- */}
         <div className="mt-5 flex items-center justify-between px-1">
@@ -438,13 +564,13 @@ export function MoreScreen() {
 
   const items = [
     { icon: ChartLine, label: "Trade", sub: "Buy and sell crypto", action: () => setTab("trade") },
-    { icon: Smartphone, label: "Top up", sub: "Buy crypto with card", action: () => showToast("Top up") },
+    { icon: Smartphone, label: "Top up", sub: "Buy crypto with card", action: () => openScreen("under-review") },
     { icon: CreditCard, label: "Virtual cards", sub: "Create disposable cards", action: () => openScreen("under-review") },
-    { icon: Repeat, label: "Recurring buy", sub: "Automate purchases", action: () => showToast("Recurring buy") },
-    { icon: Landmark, label: "Bank transfer", sub: "Deposit via SEPA / SWIFT", action: () => openScreen("deposit") },
-    { icon: Gift, label: "Rewards", sub: "Points and referral program", action: () => showToast("Rewards") },
-    { icon: ShieldCheck, label: "Security", sub: "2FA, devices, limits", action: () => showToast("Security") },
-    { icon: Headphones, label: "Support", sub: "24/7 live chat", action: () => showToast("Support") },
+    { icon: Repeat, label: "Recurring buy", sub: "Automate purchases", action: () => openScreen("under-review") },
+    { icon: Landmark, label: "Bank transfer", sub: "Deposit via SEPA / SWIFT", action: () => openScreen("bank-transfer") },
+    { icon: Gift, label: "Rewards", sub: "Points and referral program", action: () => openScreen("invite") },
+    { icon: ShieldCheck, label: "Security", sub: "2FA, devices, limits", action: () => openScreen("under-review") },
+    { icon: Headphones, label: "Support", sub: "24/7 live chat", action: () => openScreen("under-review") },
   ];
 
   return (
@@ -493,7 +619,7 @@ export function DepositScreen() {
       icon: Landmark,
       title: "Bank transfer",
       sub: "SEPA / SWIFT to your virtual account",
-      action: () => showToast("Bank transfer details"),
+      action: () => openScreen("bank-transfer"),
     },
     {
       icon: CreditCard,
@@ -535,3 +661,188 @@ export function DepositScreen() {
    Scan action re-export (used by Home)
    ============================================================ */
 export { ScanLine };
+
+/* ============================================================
+   Invite screen — referral code with copy + share, reward
+   steps, like the real app's invite page.
+   ============================================================ */
+export function InviteScreen() {
+  const copy = useRdp((s) => s.copy);
+  const showToast = useRdp((s) => s.showToast);
+  const data = useRdp((s) => s.data);
+  if (!data) return null;
+
+  const code = `RDOT-${data.profile.uid.slice(-6)}`;
+  const link = `https://redotpay.app/invite/${code}`;
+
+  const share = async () => {
+    const text = "Join me on RedotPay — get $20 when you sign up and top up!";
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: "Invite friends", text, url: link });
+        return;
+      }
+      await navigator.clipboard.writeText(`${text} ${link}`);
+      showToast("Invite link copied");
+    } catch {
+      /* user cancelled the share sheet */
+    }
+  };
+
+  return (
+    <div className="rdp-screen-in rdp-page flex min-h-full flex-col">
+      <ScreenHeader title="Invite friends" />
+
+      <div className="flex-1 px-4 pb-32 pt-2">
+        {/* Hero */}
+        <section className="rdp-promo-gradient flex flex-col items-center gap-2.5 rounded-[22px] px-6 py-8 text-center">
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-black/70">
+            <UserPlus className="h-7 w-7 text-white" strokeWidth={2} />
+          </span>
+          <p className="text-[20px] font-bold text-white">Earn up to 40% commission</p>
+          <p className="text-[13px] leading-relaxed text-white/75">
+            Share your code — friends get $20 after their first top-up,
+            you earn commission on their fees.
+          </p>
+        </section>
+
+        {/* Referral code */}
+        <section className="rdp-card mt-4 flex items-center justify-between px-4 py-4">
+          <div>
+            <p className="text-[13px] text-[var(--rdp-text-2)]">Your referral code</p>
+            <p className="mt-1 text-[19px] font-bold tracking-[0.06em] text-[var(--rdp-text)]">
+              {code}
+            </p>
+          </div>
+          <button
+            onClick={() => copy(code, "Referral code")}
+            className="rdp-circle flex h-10 w-10 items-center justify-center active:opacity-70"
+            aria-label="Copy referral code"
+          >
+            <Copy className="h-[18px] w-[18px] text-[var(--rdp-text)]" strokeWidth={2} />
+          </button>
+        </section>
+
+        {/* Share CTA */}
+        <button
+          onClick={share}
+          className="rdp-btn-primary mt-4 h-[52px] w-full text-[16px]"
+        >
+          Share invite
+        </button>
+
+        {/* How it works */}
+        <section className="mt-7">
+          <h2 className="pb-1 text-[17px] font-semibold text-[var(--rdp-text)]">
+            How it works
+          </h2>
+          {[
+            {
+              n: 1,
+              t: "Share your code",
+              d: "Send it to friends via any chat app.",
+            },
+            {
+              n: 2,
+              t: "They sign up & top up",
+              d: "Your friend registers with your code and makes their first top-up.",
+            },
+            {
+              n: 3,
+              t: "You both earn",
+              d: "They get $20, you earn up to 40% commission on their fees.",
+            },
+          ].map((s) => (
+            <div
+              key={s.n}
+              className="flex items-start gap-3.5 border-b border-[var(--rdp-border)] py-4 last:border-b-0"
+            >
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EB0028]/[0.12] text-[13px] font-bold text-[#EB0028]">
+                {s.n}
+              </span>
+              <div>
+                <p className="text-[15px] font-semibold text-[var(--rdp-text)]">{s.t}</p>
+                <p className="mt-0.5 text-[12.5px] leading-relaxed text-[var(--rdp-text-2)]">
+                  {s.d}
+                </p>
+              </div>
+            </div>
+          ))}
+        </section>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   Bank transfer screen — the user's real VBA account details
+   (from the reference app's deposit data), all copyable.
+   ============================================================ */
+export function BankTransferScreen() {
+  const copy = useRdp((s) => s.copy);
+  const data = useRdp((s) => s.data);
+  if (!data) return null;
+
+  const deposit = data.transactions.find((t) => t.kind === "deposit" && t.receiver);
+  const receiver = deposit?.receiver;
+  const payer = deposit?.payer;
+
+  const rows = receiver
+    ? [
+        { label: "Account name", value: receiver.name },
+        { label: "Account number", value: receiver.account, copy: true },
+        { label: "BIC / SWIFT", value: receiver.bic ?? "—", copy: true },
+        ...(payer
+          ? [
+              { label: "Reference bank", value: payer.bank ?? "—" },
+              { label: "Reference BIC", value: payer.swift ?? "—", copy: true },
+            ]
+          : []),
+      ]
+    : [];
+
+  return (
+    <div className="rdp-screen-in rdp-page flex min-h-full flex-col">
+      <ScreenHeader title="Bank transfer" />
+
+      <div className="flex-1 px-4 pb-32 pt-2">
+        <div className="rounded-2xl bg-[#F5A623]/[0.12] px-4 py-3.5">
+          <p className="text-[13px] leading-relaxed text-[#F5A623]">
+            SEPA transfers usually arrive within 1 business day; SWIFT in 1–3
+            business days. Use your account number as the reference.
+          </p>
+        </div>
+
+        <h2 className="pb-1 pt-6 text-[17px] font-semibold text-[var(--rdp-text)]">
+          Your virtual account
+        </h2>
+        <div className="rdp-card px-4">
+          {rows.map((r) => (
+            <button
+              key={r.label}
+              onClick={() => r.copy && copy(r.value, r.label)}
+              className={`flex w-full items-center gap-3 border-b border-[var(--rdp-border)] py-3.5 text-left last:border-b-0 ${
+                r.copy ? "active:opacity-70" : ""
+              }`}
+            >
+              <span className="w-[118px] shrink-0 text-[13.5px] text-[var(--rdp-text-2)]">
+                {r.label}
+              </span>
+              <span className="flex-1 break-all text-right text-[13.5px] font-semibold text-[var(--rdp-text)]">
+                {r.value}
+              </span>
+              {r.copy && (
+                <Copy className="h-3.5 w-3.5 shrink-0 text-[var(--rdp-text-2)]" strokeWidth={2} />
+              )}
+            </button>
+          ))}
+        </div>
+
+        <p className="pt-4 text-[12.5px] leading-relaxed text-[var(--rdp-text-2)]">
+          Only transfers from an account in your own name are accepted — the
+          same rule shown on your deposit details.
+        </p>
+      </div>
+    </div>
+  );
+}

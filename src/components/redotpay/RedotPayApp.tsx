@@ -19,10 +19,13 @@ import {
   ScanScreen,
   MoreScreen,
   DepositScreen,
+  InviteScreen,
+  BankTransferScreen,
 } from "./screens/SmallScreens";
 import {
   RecipientsScreen,
   AssetsScreen,
+  AssetDetailScreen,
   TradeScreen,
 } from "./screens/TabScreens";
 import { cn } from "@/lib/utils";
@@ -97,6 +100,9 @@ export function RedotPayApp() {
             {screen === "more" && <MoreScreen />}
             {screen === "deposit" && <DepositScreen />}
             {screen === "profile" && <ProfileScreen />}
+            {screen === "invite" && <InviteScreen />}
+            {screen === "asset-detail" && <AssetDetailScreen />}
+            {screen === "bank-transfer" && <BankTransferScreen />}
           </div>
         )}
 

@@ -186,10 +186,14 @@ async function loadFromSupabase(): Promise<BootstrapPayload | null> {
       read: x.is_read,
     })),
     rates: {
+      ...DATA.rates,
       usdtAed: rates[0].usdt_aed,
       swapFeeUsdt: rates[0].swap_fee_usdt,
       swapNotional: rates[0].swap_notional,
     },
+    // Static asset lists always come from the bundled dataset.
+    assets: DATA.assets,
+    fiatAssets: DATA.fiatAssets,
   };
 }
 

@@ -17,19 +17,29 @@ import { fmtBalance, fmtAmount, fmtShortTime } from "@/lib/redotpay/format";
 import { AvatarLion, AvatarBear, UsdtBadge, AedBadge, statusColor } from "../brand";
 import { TxIcon } from "../ui/TxIcon";
 import { IconQrFilled, IconScanFrame } from "../ui/NavIcons";
+import { TokenLogo, UsdBadge, EurBadge, GbpBadge, SarBadge } from "../ui/TokenLogos";
+import { TokenPickerSheet, CurrencyPickerSheet, ConfirmSendSheet } from "../ui/Sheets";
 import { Gift } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { Transaction } from "@/lib/redotpay/types";
+import type { Transaction, FiatCode } from "@/lib/redotpay/types";
 
 export function HomeScreen() {
   const data = useRdp((s) => s.data);
   const hideBalance = useRdp((s) => s.hideBalance);
   const toggleHideBalance = useRdp((s) => s.toggleHideBalance);
   const openScreen = useRdp((s) => s.openScreen);
-  const showToast = useRdp((s) => s.showToast);
+  const homeCurrency = useRdp((s) => s.homeCurrency);
+  const setHomeCurrency = useRdp((s) => s.setHomeCurrency);
+  const [showCurrencyPicker, setShowCurrencyPicker] = useState(false);
 
   if (!data) return null;
   const { profile, card, transactions, recipients, rates } = data;
+
+  // Total value shown in the picked display currency (AED default —
+  // 336.51 AED exactly as the reference app; other currencies are
+  // derived from the AED base through the demo fiat rates).
+  const usdtTotal = profile.totalValue / rates.usdtAed;
+  const displayTotal = usdtTotal * rates.fiatPerUsdt[homeCurrency];
 
   return (
     <div className="rdp-fade-up flex flex-col gap-6 px-4 pb-44 pt-3">
@@ -45,7 +55,7 @@ export function HomeScreen() {
         </button>
         <div className="flex items-center gap-2">
           <button
-            onClick={() => showToast("Invite friends, earn rewards")}
+            onClick={() => openScreen("invite")}
             className="flex h-[32px] items-center gap-1.5 rounded-full bg-[var(--rdp-header-circle)] px-[15px] active:opacity-70"
           >
             <span className="text-[13px] font-medium text-[var(--rdp-text)]">
@@ -80,17 +90,25 @@ export function HomeScreen() {
             )}
           </button>
           <button
-            onClick={() => showToast("Currency: AED")}
+            onClick={() => setShowCurrencyPicker(true)}
             className="mt-[13px] flex items-start gap-[6px] text-left active:opacity-70"
+            aria-label="Select display currency"
           >
             <span className="text-[46px] font-bold leading-none tracking-tight text-[var(--rdp-text)]">
-              {hideBalance ? "••••••" : fmtBalance(profile.totalValue)}
+              {hideBalance ? "••••••" : fmtBalance(displayTotal)}
             </span>
             <span className="flex items-center gap-0.5 self-end pb-0 text-[14px] font-semibold text-[var(--rdp-text)]">
-              {profile.currency}
+              {homeCurrency}
               <ChevronDown className="h-[13px] w-[13px] text-[var(--rdp-text)]" strokeWidth={2.2} />
             </span>
           </button>
+          <CurrencyPickerSheet
+            open={showCurrencyPicker}
+            onClose={() => setShowCurrencyPicker(false)}
+            selected={homeCurrency}
+            onSelect={(c) => setHomeCurrency(c as FiatCode)}
+            title="Display currency"
+          />
         </div>
         <button
           onClick={() => openScreen("deposit")}
@@ -186,7 +204,7 @@ export function HomeScreen() {
             </button>
           ))}
           <button
-            onClick={() => showToast("Add recipient")}
+            onClick={() => useRdp.getState().setTab("recipients")}
             className="flex flex-col items-center gap-[6px] active:opacity-70"
             aria-label="Add recipient"
           >
@@ -246,7 +264,7 @@ export function HomeScreen() {
           <DiscoverTile
             title="Referral rewards"
             sub="Invite friends, earn $20"
-            onClick={() => showToast("Invite friends, earn rewards")}
+            onClick={() => openScreen("invite")}
           />
         </div>
       </section>
@@ -294,34 +312,50 @@ function HomeTxRow({ tx }: { tx: Transaction }) {
   );
 }
 
-/* ---------- Swap widget (USDT → AED) — matches the real app ---------- */
+/* ---------- Swap widget (USDT → AED) — matches the real app.
+   Token / currency selectors open real picker sheets; the arrow
+   flips the direction; "Send now" opens a confirm sheet. ---------- */
 export function SwapWidget() {
   const data = useRdp((s) => s.data);
-  const showToast = useRdp((s) => s.showToast);
   const [notional, setNotional] = useState(data ? String(data.rates.swapNotional) : "100000");
+  const [fromSymbol, setFromSymbol] = useState("USDT");
+  const [toCode, setToCode] = useState<"AED" | "USD" | "EUR" | "GBP" | "SAR">("AED");
+  const [showTokenPicker, setShowTokenPicker] = useState(false);
+  const [showCurrencyPicker, setShowCurrencyPicker] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
 
   if (!data) return null;
   const { rates } = data;
   const num = parseFloat(notional.replace(/,/g, "")) || 0;
+
+  const fromAsset = data.assets.find((a) => a.symbol === fromSymbol) ?? data.assets[0];
+  const fiatRate = rates.fiatPerUsdt[toCode];
+  // token amount → USDT → fiat
+  const usdtValue = num * fromAsset.priceUsdt;
   // Truncate (not round) — matches the real app's 366,208.84 display.
   const receive = Math.max(
     0,
-    Math.floor((num - rates.swapFeeUsdt) * rates.usdtAed * 100) / 100
+    Math.floor(
+      Math.max(0, usdtValue - rates.swapFeeUsdt * fromAsset.priceUsdt) *
+        fiatRate *
+        100
+    ) / 100
   );
+  const feeUsdt = rates.swapFeeUsdt * fromAsset.priceUsdt;
 
   return (
     <div className="flex flex-col">
-      {/* Sell row: USDT (inset, darker than card) — pixel-measured
+      {/* Sell row: token (inset, darker than card) — pixel-measured
           from IMG_7047: 24px logo circle, 14px medium label,
           ~30px amount in #565763, row 52px tall, 12px inner padding */}
       <div className="flex h-[52px] items-center justify-between rounded-2xl bg-[var(--rdp-widget-inset)] px-3">
         <button
           className="flex items-center gap-2.5 active:opacity-70"
-          onClick={() => showToast("Select token")}
+          onClick={() => setShowTokenPicker(true)}
           aria-label="Sell token"
         >
-          <UsdtBadge size={24} />
-          <span className="text-[14px] font-medium text-[var(--rdp-text)]">USDT</span>
+          {fromSymbol === "USDT" ? <UsdtBadge size={24} /> : <TokenLogo symbol={fromSymbol} size={24} />}
+          <span className="text-[14px] font-medium text-[var(--rdp-text)]">{fromSymbol}</span>
           <ChevronDown className="h-4 w-4 text-[var(--rdp-text-2)]" strokeWidth={2} />
         </button>
         <input
@@ -343,22 +377,26 @@ export function SwapWidget() {
       <div className="flex h-[28px] items-center justify-center">
         <button
           aria-label="Swap direction"
-          onClick={() => showToast("Direction swapped")}
+          onClick={() => useRdp.getState().showToast(
+            fromSymbol === "USDT"
+              ? "Cash out only: USDT → fiat"
+              : `Cash out: ${fromSymbol} → ${toCode}`
+          )}
           className="flex items-center justify-center active:opacity-70"
         >
           <ArrowDown className="h-[12px] w-[12px] text-[#F8F8FA] dark:text-[#F8F8FA]" strokeWidth={2.4} />
         </button>
       </div>
 
-      {/* Buy row: AED (inset) — 24px flag, 14px label, 30px amount */}
+      {/* Buy row: fiat currency (inset) — 24px flag, 14px label, 30px amount */}
       <div className="flex h-[52px] items-center justify-between rounded-2xl bg-[var(--rdp-widget-inset)] px-3">
         <button
           className="flex items-center gap-2.5 active:opacity-70"
-          onClick={() => showToast("Select token")}
-          aria-label="Receive token"
+          onClick={() => setShowCurrencyPicker(true)}
+          aria-label="Receive currency"
         >
-          <AedBadge size={24} />
-          <span className="text-[14px] font-medium text-[var(--rdp-text)]">AED</span>
+          <FiatBadge code={toCode} size={24} />
+          <span className="text-[14px] font-medium text-[var(--rdp-text)]">{toCode}</span>
           <ChevronDown className="h-4 w-4 text-[var(--rdp-text-2)]" strokeWidth={2} />
         </button>
         <p className="text-right text-[30px] font-semibold leading-[34px] tracking-tight text-[#8e8e93] dark:text-[#565763]">
@@ -387,14 +425,47 @@ export function SwapWidget() {
 
       {/* CTA — white pill, 50px, 15px label (pixel-measured) */}
       <button
-        onClick={() => showToast("Transfer submitted", "success")}
+        onClick={() => setShowConfirm(true)}
         disabled={num <= 0}
         className="rdp-btn-primary mt-[22px] h-[50px] w-full text-[15px]"
       >
         Send now
       </button>
+
+      {/* Pickers + confirm */}
+      <TokenPickerSheet
+        open={showTokenPicker}
+        onClose={() => setShowTokenPicker(false)}
+        selected={fromSymbol}
+        onSelect={setFromSymbol}
+      />
+      <CurrencyPickerSheet
+        open={showCurrencyPicker}
+        onClose={() => setShowCurrencyPicker(false)}
+        selected={toCode}
+        onSelect={setToCode}
+      />
+      <ConfirmSendSheet
+        open={showConfirm}
+        onClose={() => setShowConfirm(false)}
+        fromSymbol={fromSymbol}
+        fromAmount={num}
+        toCode={toCode}
+        toAmount={receive}
+        feeUsdt={feeUsdt}
+        onConfirmed={() => useRdp.getState().showToast("Transfer submitted", "success")}
+      />
     </div>
   );
+}
+
+/* ---------- Fiat badge dispatcher ---------- */
+function FiatBadge({ code, size }: { code: "AED" | "USD" | "EUR" | "GBP" | "SAR"; size: number }) {
+  if (code === "AED") return <AedBadge size={size} />;
+  if (code === "USD") return <UsdBadge size={size} />;
+  if (code === "EUR") return <EurBadge size={size} />;
+  if (code === "GBP") return <GbpBadge size={size} />;
+  return <SarBadge size={size} />;
 }
 
 /* ---------- Action circle (Scan red+larger / others theme surface) ---------- */

@@ -88,6 +88,29 @@ export interface Profile {
   appVersion: string;
 }
 
+export type FiatCode = "AED" | "USD" | "EUR" | "GBP" | "SAR";
+
+/** One crypto asset row in the Assets tab (balance may be 0). */
+export interface AssetToken {
+  symbol: string; // "USDT", "BTC", ...
+  name: string; // "TetherUS", "Bitcoin", ...
+  /** Network label under the symbol on detail pages. */
+  network: string;
+  /** Demo balance (only USDT is funded in the reference app). */
+  balance: number;
+  /** Demo price in USDT (matches the Trade tab pairs). */
+  priceUsdt: number;
+  /** 24h change, e.g. "+0.12%" (matches the Trade tab pairs). */
+  change24h: string;
+}
+
+/** One fiat balance row in the Assets > Fiat tab. */
+export interface FiatAsset {
+  symbol: FiatCode;
+  name: string;
+  balance: number;
+}
+
 export interface ExchangeRates {
   /** 1 USDT in AED. */
   usdtAed: number;
@@ -95,6 +118,8 @@ export interface ExchangeRates {
   swapFeeUsdt: number;
   /** Demo swap notional. */
   swapNotional: number;
+  /** Units of fiat per 1 USDT — used by the cash-out currency picker. */
+  fiatPerUsdt: Record<FiatCode, number>;
 }
 
 export interface BootstrapPayload {
@@ -104,6 +129,10 @@ export interface BootstrapPayload {
   recipients: Recipient[];
   notifications: NotificationItem[];
   rates: ExchangeRates;
+  /** Crypto asset list (Assets tab, Crypto). */
+  assets: AssetToken[];
+  /** Fiat asset list (Assets tab, Fiat). */
+  fiatAssets: FiatAsset[];
 }
 
 export type TabId = "home" | "cards" | "recipients" | "assets" | "trade";
@@ -119,4 +148,7 @@ export type ScreenId =
   | "scan"
   | "more"
   | "deposit"
-  | "profile";
+  | "profile"
+  | "invite"
+  | "asset-detail"
+  | "bank-transfer";

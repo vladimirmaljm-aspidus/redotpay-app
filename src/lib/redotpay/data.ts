@@ -259,10 +259,111 @@ export const DATA: BootstrapPayload = {
     },
   ],
 
+  /* Full asset list — exactly like the real app's Assets tab: every
+     supported token is visible even with a 0 balance. Prices match
+     the Trade tab pairs (BTC/ETH/SOL/USDT); the rest are demo values. */
+  assets: [
+    {
+      symbol: "USDT",
+      name: "TetherUS",
+      network: "Tron (TRC20)",
+      balance: 91.83,
+      priceUsdt: 1,
+      change24h: "+0.12%",
+    },
+    {
+      symbol: "BTC",
+      name: "Bitcoin",
+      network: "Bitcoin",
+      balance: 0,
+      priceUsdt: 96412.5,
+      change24h: "-1.24%",
+    },
+    {
+      symbol: "ETH",
+      name: "Ethereum",
+      network: "Ethereum (ERC20)",
+      balance: 0,
+      priceUsdt: 3318.2,
+      change24h: "+2.06%",
+    },
+    {
+      symbol: "USDC",
+      name: "USD Coin",
+      network: "Ethereum (ERC20)",
+      balance: 0,
+      priceUsdt: 1.0001,
+      change24h: "+0.01%",
+    },
+    {
+      symbol: "SOL",
+      name: "Solana",
+      network: "Solana",
+      balance: 0,
+      priceUsdt: 214.38,
+      change24h: "+4.51%",
+    },
+    {
+      symbol: "XRP",
+      name: "XRP",
+      network: "XRP Ledger",
+      balance: 0,
+      priceUsdt: 2.4117,
+      change24h: "+1.85%",
+    },
+    {
+      symbol: "BNB",
+      name: "BNB",
+      network: "BNB Smart Chain (BEP20)",
+      balance: 0,
+      priceUsdt: 692.4,
+      change24h: "-0.62%",
+    },
+    {
+      symbol: "DOGE",
+      name: "Dogecoin",
+      network: "Dogecoin",
+      balance: 0,
+      priceUsdt: 0.3193,
+      change24h: "+3.42%",
+    },
+    {
+      symbol: "TRX",
+      name: "TRON",
+      network: "Tron (TRC20)",
+      balance: 0,
+      priceUsdt: 0.2583,
+      change24h: "+0.88%",
+    },
+    {
+      symbol: "LTC",
+      name: "Litecoin",
+      network: "Litecoin",
+      balance: 0,
+      priceUsdt: 104.85,
+      change24h: "-0.37%",
+    },
+  ],
+
+  fiatAssets: [
+    { symbol: "AED", name: "UAE Dirham", balance: 0 },
+    { symbol: "EUR", name: "Euro", balance: 0 },
+    { symbol: "USD", name: "US Dollar", balance: 0 },
+  ],
+
   rates: {
     usdtAed: 3.6625,
     swapFeeUsdt: 11.236,
     swapNotional: 100000,
+    /* Units of fiat per 1 USDT — AED is the real app rate; the rest
+       are demo cross-rates for the cash-out currency picker. */
+    fiatPerUsdt: {
+      AED: 3.6625,
+      USD: 0.9973,
+      EUR: 0.918,
+      GBP: 0.7865,
+      SAR: 3.741,
+    },
   },
 };
 
