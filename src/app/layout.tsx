@@ -1,13 +1,23 @@
 import type { Metadata, Viewport } from "next";
-import { Poppins } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { ServiceWorkerRegister } from "@/components/redotpay/ServiceWorkerRegister";
 
-/* Poppins — the rounded geometric sans the official RedotPay app uses. */
-const poppins = Poppins({
-  variable: "--font-poppins",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+/*
+ * Euclid Circular A — the official RedotPay brand typeface (served
+ * from redotpay.com as "Redotpay-Regular/Bold.otf"). This is the exact
+ * font the original app uses, so letterforms match 1:1.
+ * Weight mapping with only 400/700 available:
+ *   400/500 → Regular, 600/700/800 → Bold.
+ */
+const rdpFont = localFont({
+  src: [
+    { path: "./fonts/Redotpay-Regular.otf", weight: "400", style: "normal" },
+    { path: "./fonts/Redotpay-Bold.otf", weight: "700", style: "normal" },
+  ],
+  variable: "--font-rdp",
+  display: "swap",
+  fallback: ["system-ui", "sans-serif"],
 });
 
 export const metadata: Metadata = {
@@ -51,7 +61,7 @@ export default function RootLayout({
         <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
       </head>
       <body
-        className={`${poppins.variable} antialiased bg-black text-white`}
+        className={`${rdpFont.variable} antialiased bg-black text-white`}
         style={{ backgroundColor: "#000" }}
       >
         {children}

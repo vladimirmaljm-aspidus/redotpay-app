@@ -10,7 +10,7 @@ import type { BootstrapPayload } from "./types";
 
 export const DATA: BootstrapPayload = {
   profile: {
-    name: "RedotPay User",
+    name: "Vladimir Maljm",
     avatar: "/brand/avatar-lion.png",
     totalValue: 336.51,
     currency: "AED",
