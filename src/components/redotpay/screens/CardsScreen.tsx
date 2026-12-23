@@ -54,7 +54,7 @@ export function CardsScreen() {
   ];
 
   return (
-    <div className="rdp-fade-up flex flex-col gap-6 px-4 pb-44 pt-safe">
+    <div className="rdp-fade-up flex flex-col gap-6 px-4 pb-44 pt-3">
       {/* ---------- Header ---------- */}
       <header className="flex items-center justify-between">
         <h1 className="text-[28px] font-bold tracking-tight text-[var(--rdp-text)]">Cards</h1>

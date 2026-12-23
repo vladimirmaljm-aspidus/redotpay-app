@@ -26,6 +26,8 @@ interface RdpState {
   toast: { msg: string; tone: "info" | "success" | "error" } | null;
 
   bootstrap: () => Promise<void>;
+  /** Re-fetch /api/data for pull-to-refresh (keeps local UI state). */
+  refresh: () => Promise<void>;
   setTab: (t: TabId) => void;
   openScreen: (s: ScreenId, tx?: Transaction) => void;
   closeScreen: () => void;
@@ -61,6 +63,16 @@ export const useRdp = create<RdpState>((set, get) => ({
         if (get().loading) get().bootstrap();
       }, 1500);
     }
+  },
+
+  refresh: async () => {
+    const res = await fetch(`/api/data?_=${Date.now()}`, {
+      cache: "no-store",
+    });
+    if (!res.ok) throw new Error("refresh_failed");
+    const data = (await res.json()) as BootstrapPayload;
+    // keep the user's local toggles (hidden balance etc.) — only data swaps
+    set({ data });
   },
 
   setTab: (t) => set({ tab: t, screen: null, activeTx: null }),

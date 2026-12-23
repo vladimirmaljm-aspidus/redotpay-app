@@ -107,7 +107,7 @@ export function AvatarBear({ size = 56 }: { size?: number }) {
   );
 }
 
-/** Status text color helper — theme-aware green/orange. */
+/** Status text color helper — theme-aware green/orange/red. */
 export function statusColor(status: string): string {
   switch (status) {
     case "Cleared":
@@ -117,6 +117,10 @@ export function statusColor(status: string): string {
     case "Pending":
     case "Processing":
       return "text-[var(--rdp-orange)]";
+    case "Declined":
+    case "Rejected":
+    case "Failed":
+      return "text-[var(--rdp-red)]";
     default:
       return "text-[var(--rdp-text-2)]";
   }

@@ -31,7 +31,7 @@ export function HomeScreen() {
   const { profile, card, transactions, recipients, rates } = data;
 
   return (
-    <div className="rdp-fade-up flex flex-col gap-7 px-4 pb-44 pt-safe">
+    <div className="rdp-fade-up flex flex-col gap-7 px-4 pb-44 pt-3">
       {/* ---------- Header: avatar | Invite + bell ---------- */}
       <header className="flex items-center justify-between">
         <button
@@ -265,7 +265,9 @@ function HomeTxRow({ tx }: { tx: Transaction }) {
         <p
           className={cn(
             "text-[15px] font-semibold",
-            tx.amount < 0 ? "text-[var(--rdp-text)]" : "text-[var(--rdp-green)]"
+            tx.amount > 0 && tx.status !== "Declined"
+              ? "text-[var(--rdp-green)]"
+              : "text-[var(--rdp-text)]"
           )}
         >
           {fmtAmount(tx.amount)} {tx.currency}

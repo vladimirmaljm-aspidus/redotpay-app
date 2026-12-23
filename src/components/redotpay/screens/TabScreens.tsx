@@ -27,7 +27,7 @@ export function RecipientsScreen() {
   if (!data) return null;
 
   return (
-    <div className="rdp-fade-up flex flex-col gap-5 px-4 pb-44 pt-safe">
+    <div className="rdp-fade-up flex flex-col gap-5 px-4 pb-44 pt-3">
       <div className="flex items-center justify-between">
         <h1 className="text-[28px] font-bold tracking-tight text-[var(--rdp-text)]">
           Recipients
@@ -111,7 +111,7 @@ export function AssetsScreen() {
   ];
 
   return (
-    <div className="rdp-fade-up flex flex-col gap-6 px-4 pb-44 pt-safe">
+    <div className="rdp-fade-up flex flex-col gap-6 px-4 pb-44 pt-3">
       {/* ---------- Balance + eye toggle ---------- */}
       <section>
         <button
@@ -299,7 +299,7 @@ export function TradeScreen() {
   ];
 
   return (
-    <div className="rdp-fade-up flex flex-col gap-5 px-4 pb-44 pt-safe">
+    <div className="rdp-fade-up flex flex-col gap-5 px-4 pb-44 pt-3">
       <h1 className="text-[28px] font-bold tracking-tight text-[var(--rdp-text)]">Trade</h1>
 
       <div className="rdp-card divide-y divide-[var(--rdp-border)]">

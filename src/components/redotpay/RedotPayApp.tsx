@@ -11,6 +11,7 @@ import { DepositDetailScreen } from "./screens/DepositDetailScreen";
 import { NotificationsScreen } from "./screens/NotificationsScreen";
 import { UnderReviewScreen } from "./screens/UnderReviewScreen";
 import { ProfileScreen } from "./screens/ProfileScreen";
+import { PullToRefresh } from "./ui/PullToRefresh";
 import {
   SendScreen,
   ReceiveScreen,
@@ -29,6 +30,7 @@ import { cn } from "@/lib/utils";
 export function RedotPayApp() {
   const loading = useRdp((s) => s.loading);
   const bootstrap = useRdp((s) => s.bootstrap);
+  const refresh = useRdp((s) => s.refresh);
   const tab = useRdp((s) => s.tab);
   const screen = useRdp((s) => s.screen);
   const toast = useRdp((s) => s.toast);
@@ -49,15 +51,18 @@ export function RedotPayApp() {
   return (
     <div className="rdp-page fixed inset-0 flex justify-center overflow-hidden">
       <div className="rdp-page relative h-full w-full max-w-[430px]">
-        {/* Tab content */}
+        {/* Tab content — pull down anywhere to refresh (P mark appears
+            below the notch, above the tab content, like the original) */}
         {!splash && (
-          <main className="hide-scrollbar h-full overflow-y-auto">
-            {tab === "home" && <HomeScreen />}
-            {tab === "cards" && <CardsScreen />}
-            {tab === "recipients" && <RecipientsScreen />}
-            {tab === "assets" && <AssetsScreen />}
-            {tab === "trade" && <TradeScreen />}
-          </main>
+          <PullToRefresh className="h-full" safeTop onRefresh={refresh}>
+            <main>
+              {tab === "home" && <HomeScreen />}
+              {tab === "cards" && <CardsScreen />}
+              {tab === "recipients" && <RecipientsScreen />}
+              {tab === "assets" && <AssetsScreen />}
+              {tab === "trade" && <TradeScreen />}
+            </main>
+          </PullToRefresh>
         )}
 
         {/* Floating bottom nav (hidden on stacked screens) */}

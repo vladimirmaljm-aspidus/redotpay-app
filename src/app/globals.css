@@ -331,6 +331,17 @@ body {
   animation: rdp-pulse-soft 1.4s ease-in-out infinite;
 }
 
+/* Pull-to-refresh: the P mark spins while the page reloads */
+@keyframes rdp-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.rdp-spin {
+  display: block;
+  animation: rdp-spin 0.9s linear infinite;
+}
+
 /* Promo gradient (dark blue → maroon diagonal, like reference) */
 .rdp-promo-gradient {
   background: linear-gradient(

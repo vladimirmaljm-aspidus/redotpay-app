@@ -120,10 +120,11 @@ async function loadFromSupabase(): Promise<BootstrapPayload | null> {
   }
 
   const status = (s: string) =>
-    (["Authorized", "Pending", "Cleared"].includes(s) ? s : "Pending") as
+    (["Authorized", "Pending", "Cleared", "Declined"].includes(s) ? s : "Pending") as
       | "Authorized"
       | "Pending"
-      | "Cleared";
+      | "Cleared"
+      | "Declined";
 
   return {
     profile: {

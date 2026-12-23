@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy } from "lucide-react";
+import { Check, Copy, X } from "lucide-react";
 import { useRdp } from "@/lib/redotpay/store";
 import { fmtAmount } from "@/lib/redotpay/format";
+import { statusColor } from "../brand";
 import { ScreenHeader, HeaderAction } from "../ScreenHeader";
 import { CircleHelp } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -14,6 +15,10 @@ export function DepositDetailScreen() {
   const [tab, setTab] = useState<"status" | "details">("status");
 
   if (!tx || tx.kind !== "deposit") return null;
+
+  /* Official display status: Pending deposits show as "Processing",
+     declined ones as "Declined" — colored accordingly. */
+  const displayStatus = tx.status === "Pending" ? "Processing" : tx.status;
 
   const copy = (label: string, value: string) => {
     try {
@@ -45,8 +50,8 @@ export function DepositDetailScreen() {
           <p className="text-[32px] font-bold tracking-tight text-[var(--rdp-text)]">
             {fmtAmount(tx.amount)} {tx.currency}
           </p>
-          <p className="text-[14px] font-medium text-[#F29900]">
-            {tx.status === "Pending" ? "Processing" : tx.status}
+          <p className={cn("text-[14px] font-medium", statusColor(displayStatus))}>
+            {displayStatus}
           </p>
         </section>
 
@@ -75,27 +80,48 @@ export function DepositDetailScreen() {
         {tab === "status" ? (
           /* ---------- Timeline ---------- */
           <section className="flex flex-col">
-            {(tx.timeline ?? []).map((step, i) => (
-              <div key={step.title} className="flex gap-3.5">
-                <div className="flex flex-col items-center">
-                  <span className="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full bg-[#34C759]">
-                    <Check className="h-[14px] w-[14px] text-white" strokeWidth={3} />
-                  </span>
-                  {i < (tx.timeline?.length ?? 0) - 1 && (
-                    <span className="w-[2px] flex-1 bg-[var(--rdp-surface)]" />
-                  )}
+            {(tx.timeline ?? []).map((step, i) => {
+              const last = i === (tx.timeline?.length ?? 0) - 1;
+              // the final "Declined" step renders as a red X
+              const declined = tx.status === "Declined" && last;
+              return (
+                <div key={step.title} className="flex gap-3.5">
+                  <div className="flex flex-col items-center">
+                    <span
+                      className={cn(
+                        "flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full",
+                        declined ? "bg-[#EB0028]" : "bg-[#34C759]"
+                      )}
+                    >
+                      {declined ? (
+                        <X className="h-[14px] w-[14px] text-white" strokeWidth={3} />
+                      ) : (
+                        <Check className="h-[14px] w-[14px] text-white" strokeWidth={3} />
+                      )}
+                    </span>
+                    {!last && (
+                      <span className="w-[2px] flex-1 bg-[var(--rdp-surface)]" />
+                    )}
+                  </div>
+                  <div className={cn("flex-1", !last && "pb-6")}>
+                    <p
+                      className={cn(
+                        "text-[15.5px] font-semibold",
+                        declined
+                          ? "text-[var(--rdp-red)]"
+                          : "text-[var(--rdp-text)]"
+                      )}
+                    >
+                      {step.title}
+                    </p>
+                    <p className="mt-0.5 text-[12.5px] text-[var(--rdp-text-2)]">{step.time}</p>
+                    <p className="mt-1.5 text-[13.5px] leading-relaxed text-[var(--rdp-text-2)]">
+                      {step.desc}
+                    </p>
+                  </div>
                 </div>
-                <div className={cn("flex-1", i < (tx.timeline?.length ?? 0) - 1 && "pb-6")}>
-                  <p className="text-[15.5px] font-semibold text-[var(--rdp-text)]">
-                    {step.title}
-                  </p>
-                  <p className="mt-0.5 text-[12.5px] text-[var(--rdp-text-2)]">{step.time}</p>
-                  <p className="mt-1.5 text-[13.5px] leading-relaxed text-[var(--rdp-text-2)]">
-                    {step.desc}
-                  </p>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </section>
         ) : (
           /* ---------- Details ---------- */
@@ -147,8 +173,8 @@ export function DepositDetailScreen() {
                 <KVRow label="Created at" value={tx.createdAt ?? "—"} />
                 <KVRow
                   label="Status"
-                  value={tx.status === "Pending" ? "Processing" : tx.status}
-                  valueClass="text-[#F29900]"
+                  value={displayStatus}
+                  valueClass={statusColor(displayStatus)}
                 />
               </div>
             </div>
