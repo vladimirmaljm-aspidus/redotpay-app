@@ -77,7 +77,7 @@
   --rdp-scan-red: #c60020;       /* Scan circle (real app, slightly deep red) */
   --rdp-btn-deposit-bg: #0a0a0a; /* Deposit pill next to balance */
   --rdp-btn-deposit-fg: #ffffff;
-  --rdp-widget-inset: #f2f2f4;   /* send-widget inset rows */
+  --rdp-widget-inset: #e9e9ee;   /* send-widget inset rows (light) */
 }
 
 /* ============================================================
@@ -125,7 +125,8 @@
   --rdp-scan-red: #c60020;       /* Scan circle (sampled from real app) */
   --rdp-btn-deposit-bg: #19191a; /* Deposit pill next to balance (real app) */
   --rdp-btn-deposit-fg: #ffffff;
-  --rdp-widget-inset: #0d0d0d;   /* send-widget inset rows (real app) */
+  --rdp-widget-inset: #000000;   /* send-widget inset rows (pure black, pixel-measured) */
+  --rdp-card-bg: #1a1a1a;         /* section cards (pixel-measured on IMG_7047) */
 }
 
 /* NOTE: must live OUTSIDE @layer base — Tailwind v4 does not emit
@@ -173,7 +174,7 @@ body {
 
 /* Card surface with large radius */
 .rdp-card {
-  background: var(--rdp-surface);
+  background: var(--rdp-card-bg, var(--rdp-surface));
   border-radius: 24px;
 }
 

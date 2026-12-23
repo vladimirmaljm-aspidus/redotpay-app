@@ -229,7 +229,7 @@ export function HomeScreen() {
             <ChevronRight className="h-5 w-5" strokeWidth={2} />
           </button>
         </div>
-        <div className="mt-3 rdp-card p-4">
+        <div className="mt-3 rdp-card p-3">
           <SwapWidget />
         </div>
       </section>
@@ -262,7 +262,7 @@ function HomeTxRow({ tx }: { tx: Transaction }) {
   return (
     <button
       onClick={() => openScreen(tx.kind === "deposit" ? "deposit-detail" : "tx-detail", tx)}
-      className="flex w-full items-center gap-[14px] border-b border-[var(--rdp-divider-solid)] py-[13px] text-left last:border-b-0 active:opacity-70"
+      className="flex w-full items-center gap-[14px] py-[13px] text-left active:opacity-70"
     >
       <TxIcon icon={tx.icon} size={42} />
       <div className="min-w-0 flex-1">
@@ -310,11 +310,11 @@ export function SwapWidget() {
   );
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col">
       {/* Sell row: USDT (inset, darker than card) — pixel-measured
           from IMG_7047: 24px logo circle, 14px medium label,
-          ~30px amount in #565763 */}
-      <div className="flex items-center justify-between rounded-2xl bg-[var(--rdp-widget-inset)] px-4 py-3.5">
+          ~30px amount in #565763, row 52px tall, 12px inner padding */}
+      <div className="flex h-[52px] items-center justify-between rounded-2xl bg-[var(--rdp-widget-inset)] px-3">
         <button
           className="flex items-center gap-2.5 active:opacity-70"
           onClick={() => showToast("Select token")}
@@ -334,24 +334,24 @@ export function SwapWidget() {
           inputMode="decimal"
           placeholder="0"
           aria-label="Amount to send"
-          className="w-[55%] bg-transparent text-right text-[30px] font-semibold tracking-tight text-[#8e8e93] dark:text-[#565763] outline-none placeholder:text-[var(--rdp-text-3)]"
+          className="w-[55%] bg-transparent text-right text-[30px] font-semibold leading-[34px] tracking-tight text-[#8e8e93] dark:text-[#565763] outline-none placeholder:text-[var(--rdp-text-3)]"
         />
       </div>
 
-      {/* Swap divider — single down arrow */}
-      <div className="relative flex justify-center">
-        <div className="absolute inset-x-0 top-1/2 h-px bg-[var(--rdp-divider)]" />
+      {/* Swap arrow — plain white glyph centered in the 28px gap
+          (no circle, no divider line — pixel-verified on IMG_7047) */}
+      <div className="flex h-[28px] items-center justify-center">
         <button
           aria-label="Swap direction"
           onClick={() => showToast("Direction swapped")}
-          className="relative z-10 flex h-10 w-10 items-center justify-center rounded-full border-4 border-[var(--rdp-surface)] bg-[var(--rdp-widget-inset)] active:opacity-70"
+          className="flex items-center justify-center active:opacity-70"
         >
-          <ArrowDown className="h-[18px] w-[18px] text-[var(--rdp-text)]" strokeWidth={2.2} />
+          <ArrowDown className="h-[12px] w-[12px] text-[#F8F8FA] dark:text-[#F8F8FA]" strokeWidth={2.4} />
         </button>
       </div>
 
       {/* Buy row: AED (inset) — 24px flag, 14px label, 30px amount */}
-      <div className="flex items-center justify-between rounded-2xl bg-[var(--rdp-widget-inset)] px-4 py-3.5">
+      <div className="flex h-[52px] items-center justify-between rounded-2xl bg-[var(--rdp-widget-inset)] px-3">
         <button
           className="flex items-center gap-2.5 active:opacity-70"
           onClick={() => showToast("Select token")}
@@ -361,34 +361,35 @@ export function SwapWidget() {
           <span className="text-[14px] font-medium text-[var(--rdp-text)]">AED</span>
           <ChevronDown className="h-4 w-4 text-[var(--rdp-text-2)]" strokeWidth={2} />
         </button>
-        <p className="text-right text-[30px] font-semibold tracking-tight text-[#8e8e93] dark:text-[#565763]">
+        <p className="text-right text-[30px] font-semibold leading-[34px] tracking-tight text-[#8e8e93] dark:text-[#565763]">
           {receive.toLocaleString("en-US", { minimumFractionDigits: 2 })}
         </p>
       </div>
 
-      {/* Rate / fees — one inset card, two CENTERED columns with divider
-          (label+value blocks are centered in each half, per IMG_7047) */}
-      <div className="flex items-stretch rounded-2xl bg-[var(--rdp-widget-inset)] px-4 py-3">
+      {/* Rate / fees — directly on the card (NO inset), two centered
+          columns, 1px #333 vertical divider only as tall as the text
+          (pixel-measured: labels 12px #7A818A, values 14px white) */}
+      <div className="mt-[26px] flex items-stretch">
         <div className="flex flex-1 flex-col items-center text-center">
-          <p className="text-[12px] text-[var(--rdp-text-2)]">Exchange rate</p>
-          <p className="mt-0.5 text-[13.5px] font-semibold text-[var(--rdp-text)]">
+          <p className="text-[12px] font-normal text-[var(--rdp-tx-sub)]">Exchange rate</p>
+          <p className="mt-[10px] text-[14px] font-semibold text-[var(--rdp-text)]">
             1 USDT = {rates.usdtAed} AED
           </p>
         </div>
-        <span className="mx-4 w-px bg-[var(--rdp-divider)]" />
+        <span className="mx-4 w-px bg-[#c7c7cc] dark:bg-[#333333]" style={{ height: 34 }} />
         <div className="flex flex-1 flex-col items-center text-center">
-          <p className="text-[12px] text-[var(--rdp-text-2)]">Includes fees</p>
-          <p className="mt-0.5 text-[13.5px] font-semibold text-[var(--rdp-text)]">
+          <p className="text-[12px] font-normal text-[var(--rdp-tx-sub)]">Includes fees</p>
+          <p className="mt-[10px] text-[14px] font-semibold text-[var(--rdp-text)]">
             {rates.swapFeeUsdt} USDT
           </p>
         </div>
       </div>
 
-      {/* CTA */}
+      {/* CTA — white pill, 50px, 15px label (pixel-measured) */}
       <button
         onClick={() => showToast("Transfer submitted", "success")}
         disabled={num <= 0}
-        className="rdp-btn-primary h-[52px] w-full text-[16px]"
+        className="rdp-btn-primary mt-[22px] h-[50px] w-full text-[15px]"
       >
         Send now
       </button>
