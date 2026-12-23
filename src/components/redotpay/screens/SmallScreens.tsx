@@ -293,7 +293,7 @@ export function ReceiveScreen() {
           {/* USDT badge under QR */}
           <div className="mt-4 flex items-center justify-center gap-2">
             <UsdtBadge size={26} />
-            <span className="text-[15px] font-bold text-[#26A17B]">USDT</span>
+            <span className="text-[15px] font-bold text-[#009393]">USDT</span>
           </div>
         </div>
 

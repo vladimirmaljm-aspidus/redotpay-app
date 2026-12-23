@@ -38,22 +38,21 @@ export function PMark({ size = 32 }: { size?: number }) {
   );
 }
 
-/** Tether (USDT) coin badge — teal circle with white ₮. */
+/** Tether (USDT) coin badge — the REAL logo, extracted 1:1 from the
+    reference app (teal #009393 circle + white shield with T-and-ring,
+    official Tether mark). PNG raster keeps exact app colors. */
 export function UsdtBadge({ size = 28 }: { size?: number }) {
   return (
-    <span
-      className="flex shrink-0 items-center justify-center rounded-full font-bold text-white"
-      style={{
-        width: size,
-        height: size,
-        background: "#26A17B",
-        fontSize: size * 0.56,
-        lineHeight: 1,
-      }}
-      aria-label="USDT"
-    >
-      ₮
-    </span>
+    <img
+      src="/brand/usdt-logo.png"
+      alt="USDT"
+      width={size}
+      height={size}
+      draggable={false}
+      decoding="async"
+      className="shrink-0 select-none rounded-full"
+      style={{ width: size, height: size }}
+    />
   );
 }
 

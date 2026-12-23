@@ -311,15 +311,17 @@ export function SwapWidget() {
 
   return (
     <div className="flex flex-col gap-3">
-      {/* Sell row: USDT (inset, darker than card) */}
+      {/* Sell row: USDT (inset, darker than card) — pixel-measured
+          from IMG_7047: 24px logo circle, 14px medium label,
+          ~30px amount in #565763 */}
       <div className="flex items-center justify-between rounded-2xl bg-[var(--rdp-widget-inset)] px-4 py-3.5">
         <button
           className="flex items-center gap-2.5 active:opacity-70"
           onClick={() => showToast("Select token")}
           aria-label="Sell token"
         >
-          <UsdtBadge size={34} />
-          <span className="text-[16px] font-semibold text-[var(--rdp-text)]">USDT</span>
+          <UsdtBadge size={24} />
+          <span className="text-[14px] font-medium text-[var(--rdp-text)]">USDT</span>
           <ChevronDown className="h-4 w-4 text-[var(--rdp-text-2)]" strokeWidth={2} />
         </button>
         <input
@@ -332,7 +334,7 @@ export function SwapWidget() {
           inputMode="decimal"
           placeholder="0"
           aria-label="Amount to send"
-          className="w-[45%] bg-transparent text-right text-[18px] font-semibold text-[var(--rdp-text-2)] outline-none placeholder:text-[var(--rdp-text-3)]"
+          className="w-[55%] bg-transparent text-right text-[30px] font-semibold tracking-tight text-[#8e8e93] dark:text-[#565763] outline-none placeholder:text-[var(--rdp-text-3)]"
         />
       </div>
 
@@ -348,32 +350,33 @@ export function SwapWidget() {
         </button>
       </div>
 
-      {/* Buy row: AED (inset) */}
+      {/* Buy row: AED (inset) — 24px flag, 14px label, 30px amount */}
       <div className="flex items-center justify-between rounded-2xl bg-[var(--rdp-widget-inset)] px-4 py-3.5">
         <button
           className="flex items-center gap-2.5 active:opacity-70"
           onClick={() => showToast("Select token")}
           aria-label="Receive token"
         >
-          <AedBadge size={34} />
-          <span className="text-[16px] font-semibold text-[var(--rdp-text)]">AED</span>
+          <AedBadge size={24} />
+          <span className="text-[14px] font-medium text-[var(--rdp-text)]">AED</span>
           <ChevronDown className="h-4 w-4 text-[var(--rdp-text-2)]" strokeWidth={2} />
         </button>
-        <p className="text-right text-[18px] font-semibold text-[var(--rdp-text-2)]">
+        <p className="text-right text-[30px] font-semibold tracking-tight text-[#8e8e93] dark:text-[#565763]">
           {receive.toLocaleString("en-US", { minimumFractionDigits: 2 })}
         </p>
       </div>
 
-      {/* Rate / fees — one inset card, two columns with divider */}
+      {/* Rate / fees — one inset card, two CENTERED columns with divider
+          (label+value blocks are centered in each half, per IMG_7047) */}
       <div className="flex items-stretch rounded-2xl bg-[var(--rdp-widget-inset)] px-4 py-3">
-        <div className="flex-1">
+        <div className="flex flex-1 flex-col items-center text-center">
           <p className="text-[12px] text-[var(--rdp-text-2)]">Exchange rate</p>
           <p className="mt-0.5 text-[13.5px] font-semibold text-[var(--rdp-text)]">
             1 USDT = {rates.usdtAed} AED
           </p>
         </div>
         <span className="mx-4 w-px bg-[var(--rdp-divider)]" />
-        <div className="flex-1">
+        <div className="flex flex-1 flex-col items-center text-center">
           <p className="text-[12px] text-[var(--rdp-text-2)]">Includes fees</p>
           <p className="mt-0.5 text-[13.5px] font-semibold text-[var(--rdp-text)]">
             {rates.swapFeeUsdt} USDT
