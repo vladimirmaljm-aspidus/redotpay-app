@@ -209,13 +209,48 @@ export function DepositDetailScreen() {
                 )}
                 <KVRow label="Remittance" value={tx.remittance ?? "—"} />
                 <KVRow label="Created at" value={tx.createdAt ?? "—"} />
-                <KVRow
-                  label="Status"
-                  value={displayStatus}
-                  valueClass={statusColor(displayStatus)}
-                />
+                {/* Status value renders white in the details list
+                    (pixel-verified on IMG_7050) — only the hero is orange */}
+                <KVRow label="Status" value={displayStatus} />
               </div>
             </div>
+
+            {/* ---------- Sender / recipient (labels per IMG_7051) ---------- */}
+            {tx.payer && (
+              <div>
+                <h2 className="pb-[10px] text-[17px] font-bold text-[var(--rdp-text)]">
+                  Sender
+                </h2>
+                <div className="flex flex-col gap-[14px]">
+                  <KVRow label="Sender name" value={tx.payer.name} />
+                  <KVRow
+                    label="Bank account"
+                    value={tx.payer.account}
+                    copyable
+                    onCopy={() => copy("Bank account", tx.payer!.account)}
+                  />
+                  {tx.payer.bank && <KVRow label="Bank name" value={tx.payer.bank} />}
+                  {tx.payer.swift && <KVRow label="BIC / SWIFT" value={tx.payer.swift} />}
+                </div>
+              </div>
+            )}
+            {tx.receiver && (
+              <div>
+                <h2 className="pb-[10px] text-[17px] font-bold text-[var(--rdp-text)]">
+                  Recipient
+                </h2>
+                <div className="flex flex-col gap-[14px]">
+                  <KVRow label="Account name" value={tx.receiver.name} />
+                  <KVRow
+                    label="Account number"
+                    value={tx.receiver.account}
+                    copyable
+                    onCopy={() => copy("Account number", tx.receiver!.account)}
+                  />
+                  {tx.receiver.bic && <KVRow label="BIC" value={tx.receiver.bic} />}
+                </div>
+              </div>
+            )}
           </section>
         )}
       </div>
@@ -254,7 +289,7 @@ function KVRow({
             aria-label={`Copy ${label}`}
             className="shrink-0 active:opacity-60"
           >
-            <Copy className="h-3.5 w-3.5 text-[var(--rdp-text-2)]" strokeWidth={2} />
+            <Copy className="h-4 w-4 text-[var(--rdp-text)]" strokeWidth={1.8} />
           </button>
         )}
       </span>

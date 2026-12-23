@@ -54,6 +54,8 @@ interface TxRow {
   method: string | null;
   deposit_type: string | null;
   created_at: string | null;
+  payer: Transaction["payer"] | null;
+  receiver: Transaction["receiver"] | null;
   timeline: Transaction["timeline"] | null;
 }
 interface RecipientRow {
@@ -166,6 +168,8 @@ async function loadFromSupabase(): Promise<BootstrapPayload | null> {
       method: t.method ?? undefined,
       depositType: t.deposit_type ?? undefined,
       createdAt: t.created_at ?? undefined,
+      payer: t.payer ?? undefined,
+      receiver: t.receiver ?? undefined,
       timeline: t.timeline ?? undefined,
     })),
     recipients: recipients.map((r) => ({

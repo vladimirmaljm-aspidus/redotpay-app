@@ -35,6 +35,9 @@ export interface Transaction {
   depositType?: string;
   /** created_at shown on the deposit Details tab (UTC-based). */
   createdAt?: string;
+  /** Payer / receiver blocks shown at the bottom of the Details tab. */
+  payer?: { name: string; account: string; bank?: string; swift?: string };
+  receiver?: { name: string; account: string; bic?: string };
   /** Status timeline for deposits. */
   timeline?: { title: string; time: string; desc: string }[];
 }

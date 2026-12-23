@@ -89,6 +89,17 @@ export const DATA: BootstrapPayload = {
       method: "Funding Account",
       depositType: "VBA Deposit",
       createdAt: "2026-12-21 20:56:29",
+      payer: {
+        name: "1HOME D.O.O.",
+        account: "SI56101000061027545",
+        bank: "BANKA INTESA SANPAOLO D.D.",
+        swift: "BAKOSI2XXXX",
+      },
+      receiver: {
+        name: "VLADIMIR MALJM",
+        account: "MT19CFTE280040000000000006545665",
+        bic: "CFTEMTM1",
+      },
       timeline: [
         {
           title: "Request submitted",
