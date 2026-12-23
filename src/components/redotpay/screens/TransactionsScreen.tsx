@@ -35,7 +35,7 @@ export function TransactionsScreen() {
   if (!data) return null;
 
   return (
-    <div className="rdp-screen-in flex min-h-full flex-col bg-black">
+    <div className="rdp-screen-in rdp-page flex min-h-full flex-col">
       <ScreenHeader
         title="Transactions"
         actions={
@@ -43,7 +43,7 @@ export function TransactionsScreen() {
             label="Export"
             onClick={() => showToast("Statement exported")}
           >
-            <Download className="h-[17px] w-[17px] text-white" strokeWidth={1.8} />
+            <Download className="h-[17px] w-[17px] text-[var(--rdp-text)]" strokeWidth={1.8} />
           </HeaderAction>
         }
       />
@@ -77,13 +77,13 @@ export function TransactionsScreen() {
       {/* Grouped list */}
       <div className="flex-1 px-4 pb-32">
         {groups.length === 0 && (
-          <p className="py-16 text-center text-[14px] text-[#8E8E93]">
+          <p className="py-16 text-center text-[14px] text-[var(--rdp-text-2)]">
             No transactions match the filters
           </p>
         )}
         {groups.map((g) => (
           <section key={g.day} className="mb-1">
-            <p className="pb-1 pt-4 text-[14.5px] font-bold text-white">
+            <p className="pb-1 pt-4 text-[14.5px] font-bold text-[var(--rdp-text)]">
               {g.day}
             </p>
             {g.items.map((tx) => (
@@ -99,20 +99,20 @@ export function TransactionsScreen() {
               >
                 <TxIcon icon={tx.icon} size={44} />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[15px] font-semibold text-white">
+                  <p className="truncate text-[15px] font-semibold text-[var(--rdp-text)]">
                     {tx.merchant}
                   </p>
                   {tx.cardLast4 && (
-                    <p className="mt-0.5 text-[12.5px] text-[#8E8E93]">
+                    <p className="mt-0.5 text-[12.5px] text-[var(--rdp-text-2)]">
                       ·· {tx.cardLast4}
                     </p>
                   )}
-                  <p className="mt-0.5 text-[12.5px] text-[#8E8E93]">
+                  <p className="mt-0.5 text-[12.5px] text-[var(--rdp-text-2)]">
                     {fmtShortTime(tx.timestamp)}
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="text-[15px] font-semibold text-white">
+                  <p className="text-[15px] font-semibold text-[var(--rdp-text)]">
                     {fmtAmount(tx.amount)} {tx.currency}
                   </p>
                   <p
@@ -139,7 +139,7 @@ function FilterChip({ label, onClick }: { label: string; onClick: () => void }) 
       onClick={onClick}
       className="rdp-chip flex h-9 shrink-0 items-center px-4 active:opacity-70"
     >
-      <span className="whitespace-nowrap text-[13px] font-medium text-white">
+      <span className="whitespace-nowrap text-[13px] font-medium text-[var(--rdp-text)]">
         {label}
       </span>
     </button>

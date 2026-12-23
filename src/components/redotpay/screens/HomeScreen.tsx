@@ -5,12 +5,9 @@ import {
   Bell,
   Eye,
   EyeOff,
-  QrCode,
-  ScanLine,
   ArrowRight,
   MoreHorizontal,
   ChevronRight,
-  Gift,
   ChevronDown,
   ArrowDownUp,
 } from "lucide-react";
@@ -18,6 +15,7 @@ import { useRdp } from "@/lib/redotpay/store";
 import { fmtBalance, fmtAmount, fmtShortTime } from "@/lib/redotpay/format";
 import { AvatarLion, AvatarBear, UsdtBadge, AedBadge, statusColor } from "../brand";
 import { TxIcon } from "../ui/TxIcon";
+import { IconQrFilled, IconScanFrame } from "../ui/NavIcons";
 import { cn } from "@/lib/utils";
 import type { Transaction } from "@/lib/redotpay/types";
 
@@ -32,7 +30,7 @@ export function HomeScreen() {
   const { profile, card, transactions, recipients, rates } = data;
 
   return (
-    <div className="rdp-fade-up flex flex-col gap-7 px-4 pb-40 pt-3">
+    <div className="rdp-fade-up flex flex-col gap-7 px-4 pb-44 pt-safe">
       {/* ---------- Header: avatar | Invite + bell ---------- */}
       <header className="flex items-center justify-between">
         <button
@@ -45,17 +43,19 @@ export function HomeScreen() {
         <div className="flex items-center gap-2.5">
           <button
             onClick={() => showToast("Invite friends, earn rewards")}
-            className="rdp-chip flex h-9 items-center gap-1.5 px-3.5 active:opacity-70"
+            className="rdp-chip-float flex h-9 items-center gap-1.5 px-3.5 active:opacity-70"
           >
-            <span className="text-[13px] font-semibold text-white">Invite</span>
-            <Gift className="h-4 w-4 text-white" strokeWidth={2} />
+            <span className="text-[13px] font-semibold text-[var(--rdp-text)]">
+              Invite
+            </span>
+            <GoldCoin className="h-[17px] w-[17px]" />
           </button>
           <button
             aria-label="Notifications"
             onClick={() => openScreen("notifications")}
-            className="rdp-circle flex h-9 w-9 items-center justify-center active:opacity-70"
+            className="rdp-chip-float flex h-9 w-9 items-center justify-center active:opacity-70"
           >
-            <Bell className="h-[18px] w-[18px] text-white" strokeWidth={1.8} />
+            <Bell className="h-[18px] w-[18px] text-[var(--rdp-text)]" strokeWidth={1.8} />
           </button>
         </div>
       </header>
@@ -65,7 +65,7 @@ export function HomeScreen() {
         <div className="min-w-0">
           <button
             onClick={toggleHideBalance}
-            className="flex items-center gap-1.5 text-[#8E8E93] active:opacity-70"
+            className="flex items-center gap-1.5 text-[var(--rdp-text-2)] active:opacity-70"
             aria-label={hideBalance ? "Show balance" : "Hide balance"}
           >
             <span className="text-[14px] font-medium">Est. total value</span>
@@ -79,10 +79,10 @@ export function HomeScreen() {
             onClick={() => showToast("Currency: AED")}
             className="mt-1 flex items-baseline gap-2 text-left active:opacity-70"
           >
-            <span className="text-[52px] font-bold leading-none tracking-tight text-white">
+            <span className="text-[52px] font-bold leading-none tracking-tight text-[var(--rdp-text)]">
               {hideBalance ? "••••••" : fmtBalance(profile.totalValue)}
             </span>
-            <span className="flex items-center gap-0.5 text-[19px] font-semibold text-[#8E8E93]">
+            <span className="flex items-center gap-0.5 text-[19px] font-semibold text-[var(--rdp-text-2)]">
               {profile.currency}
               <ChevronDown className="h-4 w-4" strokeWidth={2} />
             </span>
@@ -90,7 +90,7 @@ export function HomeScreen() {
         </div>
         <button
           onClick={() => openScreen("deposit")}
-          className="rdp-chip mb-1.5 flex h-[42px] shrink-0 items-center px-6 text-[15px] font-semibold text-white active:opacity-70"
+          className="rdp-btn-primary mb-1.5 flex h-[42px] shrink-0 items-center px-6 text-[15px] active:opacity-85"
         >
           Deposit
         </button>
@@ -101,23 +101,24 @@ export function HomeScreen() {
         <ActionCircle
           label="Scan"
           red
+          size={66}
           onClick={() => openScreen("scan")}
-          icon={<ScanLine className="h-7 w-7 text-white" strokeWidth={1.9} />}
+          icon={<IconScanFrame className="h-[30px] w-[30px] text-white" />}
         />
         <ActionCircle
           label="Receive"
           onClick={() => openScreen("receive")}
-          icon={<QrCode className="h-7 w-7 text-white" strokeWidth={1.8} />}
+          icon={<IconQrFilled className="h-[27px] w-[27px] text-[var(--rdp-text)]" />}
         />
         <ActionCircle
           label="Send"
           onClick={() => openScreen("send")}
-          icon={<ArrowRight className="h-7 w-7 text-white" strokeWidth={2} />}
+          icon={<ArrowRight className="h-7 w-7 text-[var(--rdp-text)]" strokeWidth={2} />}
         />
         <ActionCircle
           label="More"
           onClick={() => openScreen("more")}
-          icon={<MoreHorizontal className="h-7 w-7 text-white" strokeWidth={1.8} />}
+          icon={<MoreHorizontal className="h-7 w-7 text-[var(--rdp-text)]" strokeWidth={1.8} />}
         />
       </section>
 
@@ -145,10 +146,10 @@ export function HomeScreen() {
         </div>
         {/* Dots */}
         <div className="mt-3 flex justify-center gap-1.5">
-          <span className="h-1.5 w-4 rounded-full bg-white" />
-          <span className="h-1.5 w-1.5 rounded-full bg-white/25" />
-          <span className="h-1.5 w-1.5 rounded-full bg-white/25" />
-          <span className="h-1.5 w-1.5 rounded-full bg-white/25" />
+          <span className="h-1.5 w-4 rounded-full bg-[var(--rdp-text)]" />
+          <span className="h-1.5 w-1.5 rounded-full bg-[var(--rdp-text-3)]" />
+          <span className="h-1.5 w-1.5 rounded-full bg-[var(--rdp-text-3)]" />
+          <span className="h-1.5 w-1.5 rounded-full bg-[var(--rdp-text-3)]" />
         </div>
       </section>
 
@@ -158,7 +159,7 @@ export function HomeScreen() {
           <h2 className="rdp-h2">Recent recipients</h2>
           <button
             onClick={() => useRdp.getState().setTab("recipients")}
-            className="flex items-center text-[#8E8E93] active:opacity-70"
+            className="flex items-center text-[var(--rdp-text-2)] active:opacity-70"
             aria-label="All recipients"
           >
             <ChevronRight className="h-5 w-5" strokeWidth={2} />
@@ -172,7 +173,7 @@ export function HomeScreen() {
               className="flex flex-col items-center gap-1.5 active:opacity-70"
             >
               <AvatarBear size={60} />
-              <span className="text-[12.5px] font-medium text-white">{r.name}</span>
+              <span className="text-[12.5px] font-medium text-[var(--rdp-text)]">{r.name}</span>
             </button>
           ))}
           <button
@@ -180,10 +181,10 @@ export function HomeScreen() {
             className="flex flex-col items-center gap-1.5 active:opacity-70"
             aria-label="Add recipient"
           >
-            <span className="flex h-[60px] w-[60px] items-center justify-center rounded-full border-2 border-dashed border-[#48484A]">
-              <span className="text-[26px] font-light text-[#8E8E93]">+</span>
+            <span className="flex h-[60px] w-[60px] items-center justify-center rounded-full border-2 border-dashed border-[var(--rdp-text-3)]">
+              <span className="text-[26px] font-light text-[var(--rdp-text-2)]">+</span>
             </span>
-            <span className="text-[12.5px] font-medium text-[#8E8E93]">Add</span>
+            <span className="text-[12.5px] font-medium text-[var(--rdp-text-2)]">Add</span>
           </button>
         </div>
       </section>
@@ -194,7 +195,7 @@ export function HomeScreen() {
           <h2 className="rdp-h2">Recent transactions</h2>
           <button
             onClick={() => openScreen("transactions")}
-            className="flex items-center text-[#8E8E93] active:opacity-70"
+            className="flex items-center text-[var(--rdp-text-2)] active:opacity-70"
             aria-label="All transactions"
           >
             <ChevronRight className="h-5 w-5" strokeWidth={2} />
@@ -213,7 +214,7 @@ export function HomeScreen() {
           <h2 className="rdp-h2">Send</h2>
           <button
             onClick={() => openScreen("send")}
-            className="flex items-center text-[#8E8E93] active:opacity-70"
+            className="flex items-center text-[var(--rdp-text-2)] active:opacity-70"
             aria-label="All send options"
           >
             <ChevronRight className="h-5 w-5" strokeWidth={2} />
@@ -250,17 +251,17 @@ function HomeTxRow({ tx }: { tx: Transaction }) {
   return (
     <button
       onClick={() => openScreen(tx.kind === "deposit" ? "deposit-detail" : "tx-detail", tx)}
-      className="flex w-full items-center gap-3 border-b border-white/[0.06] py-3.5 text-left last:border-b-0 active:opacity-70"
+      className="flex w-full items-center gap-3 border-b border-[var(--rdp-border)] py-3.5 text-left last:border-b-0 active:opacity-70"
     >
       <TxIcon icon={tx.icon} size={44} />
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[15px] font-semibold text-white">
+        <p className="truncate text-[15px] font-semibold text-[var(--rdp-text)]">
           {tx.merchant}
         </p>
         {tx.cardLast4 && (
-          <p className="mt-0.5 text-[12.5px] text-[#8E8E93]">·· {tx.cardLast4}</p>
+          <p className="mt-0.5 text-[12.5px] text-[var(--rdp-text-2)]">·· {tx.cardLast4}</p>
         )}
-        <p className="mt-0.5 text-[12.5px] text-[#8E8E93]">
+        <p className="mt-0.5 text-[12.5px] text-[var(--rdp-text-2)]">
           {tx.timestamp.slice(0, 10)} {fmtShortTime(tx.timestamp).slice(0, 5)}
         </p>
       </div>
@@ -268,7 +269,7 @@ function HomeTxRow({ tx }: { tx: Transaction }) {
         <p
           className={cn(
             "text-[15px] font-semibold",
-            tx.amount < 0 ? "text-white" : "text-[#34C759]"
+            tx.amount < 0 ? "text-[var(--rdp-text)]" : "text-[var(--rdp-green)]"
           )}
         >
           {fmtAmount(tx.amount)} {tx.currency}
@@ -298,15 +299,15 @@ export function SwapWidget() {
   return (
     <div className="flex flex-col gap-3">
       {/* Sell row: USDT */}
-      <div className="flex items-center justify-between rounded-2xl bg-[#2A2A2C] px-4 py-3.5">
+      <div className="flex items-center justify-between rounded-2xl bg-[var(--rdp-surface-2)] px-4 py-3.5">
         <button
           className="flex items-center gap-2.5 active:opacity-70"
           onClick={() => showToast("Select token")}
           aria-label="Sell token"
         >
           <UsdtBadge size={34} />
-          <span className="text-[16px] font-semibold text-white">USDT</span>
-          <ChevronDown className="h-4 w-4 text-[#8E8E93]" strokeWidth={2} />
+          <span className="text-[16px] font-semibold text-[var(--rdp-text)]">USDT</span>
+          <ChevronDown className="h-4 w-4 text-[var(--rdp-text-2)]" strokeWidth={2} />
         </button>
         <input
           value={notional}
@@ -314,46 +315,46 @@ export function SwapWidget() {
           inputMode="decimal"
           placeholder="0"
           aria-label="Amount to send"
-          className="w-[45%] bg-transparent text-right text-[18px] font-semibold text-white outline-none placeholder:text-[#48484A]"
+          className="w-[45%] bg-transparent text-right text-[18px] font-semibold text-[var(--rdp-text)] outline-none placeholder:text-[var(--rdp-text-3)]"
         />
       </div>
 
       {/* Swap divider */}
       <div className="relative flex justify-center">
-        <div className="absolute inset-x-0 top-1/2 h-px bg-white/[0.06]" />
+        <div className="absolute inset-x-0 top-1/2 h-px bg-[var(--rdp-divider)]" />
         <button
           aria-label="Swap direction"
           onClick={() => showToast("Direction swapped")}
-          className="rdp-circle relative z-10 flex h-10 w-10 items-center justify-center border-4 border-black active:opacity-70"
+          className="relative z-10 flex h-10 w-10 items-center justify-center rounded-full border-4 border-[var(--rdp-surface)] bg-[var(--rdp-surface-2)] active:opacity-70"
         >
-          <ArrowDownUp className="h-4 w-4 text-white" strokeWidth={2} />
+          <ArrowDownUp className="h-4 w-4 text-[var(--rdp-text)]" strokeWidth={2} />
         </button>
       </div>
 
       {/* Buy row: AED */}
-      <div className="flex items-center justify-between rounded-2xl bg-[#2A2A2C] px-4 py-3.5">
+      <div className="flex items-center justify-between rounded-2xl bg-[var(--rdp-surface-2)] px-4 py-3.5">
         <button
           className="flex items-center gap-2.5 active:opacity-70"
           onClick={() => showToast("Select token")}
           aria-label="Receive token"
         >
           <AedBadge size={34} />
-          <span className="text-[16px] font-semibold text-white">AED</span>
-          <ChevronDown className="h-4 w-4 text-[#8E8E93]" strokeWidth={2} />
+          <span className="text-[16px] font-semibold text-[var(--rdp-text)]">AED</span>
+          <ChevronDown className="h-4 w-4 text-[var(--rdp-text-2)]" strokeWidth={2} />
         </button>
-        <p className="text-right text-[18px] font-semibold text-white/45">
+        <p className="text-right text-[18px] font-semibold text-[var(--rdp-text)]/45">
           {receive.toLocaleString("en-US", { minimumFractionDigits: 2 })}
         </p>
       </div>
 
       {/* Rate info */}
-      <div className="flex items-center justify-between rounded-2xl bg-[#2A2A2C] px-4 py-3">
+      <div className="flex items-center justify-between rounded-2xl bg-[var(--rdp-surface-2)] px-4 py-3">
         <div className="flex items-center gap-2">
-          <span className="text-[13px] font-medium text-[#8E8E93]">
+          <span className="text-[13px] font-medium text-[var(--rdp-text-2)]">
             1 USDT = {rates.usdtAed} AED
           </span>
         </div>
-        <span className="text-[13px] font-medium text-[#8E8E93]">
+        <span className="text-[13px] font-medium text-[var(--rdp-text-2)]">
           Includes fees: {rates.swapFeeUsdt} USDT
         </span>
       </div>
@@ -362,7 +363,7 @@ export function SwapWidget() {
       <button
         onClick={() => showToast("Transfer submitted", "success")}
         disabled={num <= 0}
-        className="rdp-btn-white h-[52px] w-full text-[16px] disabled:opacity-40"
+        className="rdp-btn-primary h-[52px] w-full text-[16px]"
       >
         Send now
       </button>
@@ -370,17 +371,19 @@ export function SwapWidget() {
   );
 }
 
-/* ---------- Action circle (Scan red / others dark) ---------- */
+/* ---------- Action circle (Scan red+larger / others theme surface) ---------- */
 function ActionCircle({
   label,
   icon,
   onClick,
   red,
+  size = 62,
 }: {
   label: string;
   icon: React.ReactNode;
   onClick: () => void;
   red?: boolean;
+  size?: number;
 }) {
   return (
     <button
@@ -390,14 +393,39 @@ function ActionCircle({
     >
       <span
         className={cn(
-          "flex h-[62px] w-[62px] items-center justify-center rounded-full",
-          red ? "rdp-btn-red" : "bg-[#1C1C1E]"
+          "flex items-center justify-center rounded-full",
+          red ? "rdp-btn-red" : "bg-[var(--rdp-surface)]"
         )}
+        style={{ width: size, height: size }}
       >
         {icon}
       </span>
-      <span className="text-[12.5px] font-medium text-white">{label}</span>
+      <span className="text-[12.5px] font-medium text-[var(--rdp-text)]">{label}</span>
     </button>
+  );
+}
+
+/* ---------- Gold coin (Invite pill) ---------- */
+function GoldCoin({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <circle cx="12" cy="12" r="10" fill="#F5B31A" />
+      <path
+        d="M12 5.8a6.2 6.2 0 1 0 0 12.4 6.2 6.2 0 0 0 0-12.4Zm0 1.8a4.4 4.4 0 1 1 0 8.8 4.4 4.4 0 0 1 0-8.8Z"
+        fill="#FFD35C"
+      />
+      <text
+        x="12"
+        y="12.8"
+        textAnchor="middle"
+        dominantBaseline="central"
+        fontSize="11.5"
+        fontWeight="800"
+        fill="#FFFFFF"
+      >
+        $
+      </text>
+    </svg>
   );
 }
 
@@ -416,8 +444,8 @@ function DiscoverTile({
       onClick={onClick}
       className="rdp-card flex flex-col gap-1 p-4 text-left active:opacity-70"
     >
-      <span className="text-[15px] font-semibold text-white">{title}</span>
-      <span className="text-[12.5px] text-[#8E8E93]">{sub}</span>
+      <span className="text-[15px] font-semibold text-[var(--rdp-text)]">{title}</span>
+      <span className="text-[12.5px] text-[var(--rdp-text-2)]">{sub}</span>
     </button>
   );
 }

@@ -30,21 +30,71 @@
   --radius: 1rem;
 
   /* ============================================================
-     RedotPay design tokens — extracted 1:1 from the real app
+     RedotPay design tokens — LIGHT theme (default, daytime)
+     Extracted 1:1 from the official app store screenshots:
+     white canvas, #F2F2F4 circles, black filled icons,
+     black primary CTAs, red signature accent.
      ============================================================ */
+  --rdp-bg: #ffffff;            /* white canvas */
+  --rdp-surface: #f2f2f4;       /* light gray circles, buttons, tiles */
+  --rdp-surface-2: #e9e9ee;     /* pressed / embedded surface */
+  --rdp-red: #eb0028;           /* signature red */
+  --rdp-red-dark: #c60020;
+  --rdp-text: #0a0a0a;          /* primary (near black) */
+  --rdp-text-2: #8e8e93;        /* secondary gray */
+  --rdp-text-3: #c4c4ca;        /* tertiary / placeholder */
+  --rdp-border: rgba(0, 0, 0, 0.08);
+  --rdp-divider: rgba(0, 0, 0, 0.08);
+  --rdp-nav-bg: #ffffff;        /* bottom nav bar */
+  --rdp-nav-border: rgba(0, 0, 0, 0.05);
+  --rdp-nav-active: #f2f2f4;    /* active tab pill */
+  --rdp-header-bg: rgba(255, 255, 255, 0.86);
+  --rdp-float-bg: #ffffff;         /* header chips: white pills + shadow */
+  --rdp-shadow-chip: 0 2px 10px rgba(0, 0, 0, 0.10), 0 1px 3px rgba(0, 0, 0, 0.05);
+  --rdp-discover-bg: #efedfb;      /* light lavender discover card */
+  --rdp-btn-primary-bg: #0a0a0a;   /* black pill CTA (light mode) */
+  --rdp-btn-primary-fg: #ffffff;
+  --rdp-chip-active-bg: #0a0a0a;
+  --rdp-chip-active-fg: #ffffff;
+  --rdp-orange: #f29900;
+  --rdp-green: #1e9e6a;         /* darker green for white bg */
+  --rdp-card: #7085cb;
+  --rdp-usdt: #26a17b;
+  --rdp-shadow-nav: 0 6px 24px rgba(0, 0, 0, 0.10), 0 1px 4px rgba(0, 0, 0, 0.06);
+  --rdp-shadow-float: 0 8px 28px rgba(0, 0, 0, 0.14);
+}
+
+/* ============================================================
+   DARK theme (nighttime) — original dark values
+   ============================================================ */
+.dark {
   --rdp-bg: #000000;            /* pure black canvas */
   --rdp-surface: #1c1c1e;       /* dark gray circles, buttons, tiles */
-  --rdp-surface-2: #2a2a2c;     /* elevated surface (chips, secondary) */
-  --rdp-red: #eb0028;           /* signature red — Scan, active nav, brand */
-  --rdp-red-dark: #c60020;      /* pressed / gradient end */
+  --rdp-surface-2: #2a2a2c;     /* elevated surface */
+  --rdp-red: #eb0028;
+  --rdp-red-dark: #c60020;
   --rdp-text: #ffffff;
-  --rdp-text-2: #8e8e93;        /* secondary gray */
-  --rdp-text-3: #48484a;        /* tertiary / placeholder */
-  --rdp-orange: #f29900;        /* Authorized / Pending / Processing */
-  --rdp-green: #34c759;         /* Cleared / success */
-  --rdp-card: #7085cb;          /* periwinkle RedotPay Visa card */
-  --rdp-usdt: #26a17b;          /* Tether teal */
-  --rdp-white-btn: #f8f8fa;     /* off-white primary CTA */
+  --rdp-text-2: #8e8e93;
+  --rdp-text-3: #48484a;
+  --rdp-border: rgba(255, 255, 255, 0.07);
+  --rdp-divider: rgba(255, 255, 255, 0.07);
+  --rdp-nav-bg: #1c1c1e;         /* solid dark bar (no bleed-through) */
+  --rdp-nav-border: rgba(255, 255, 255, 0.06);
+  --rdp-nav-active: rgba(235, 0, 40, 0.18); /* soft red circle */
+  --rdp-header-bg: rgba(0, 0, 0, 0.8);
+  --rdp-float-bg: #1c1c1e;
+  --rdp-shadow-chip: 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --rdp-discover-bg: #26203a;      /* deep violet discover card */
+  --rdp-btn-primary-bg: #f8f8fa;   /* off-white pill CTA (dark mode) */
+  --rdp-btn-primary-fg: #000000;
+  --rdp-chip-active-bg: #f8f8fa;
+  --rdp-chip-active-fg: #000000;
+  --rdp-orange: #f29900;
+  --rdp-green: #34c759;
+  --rdp-card: #7085cb;
+  --rdp-usdt: #26a17b;
+  --rdp-shadow-nav: 0 6px 24px rgba(0, 0, 0, 0.55), 0 1px 4px rgba(0, 0, 0, 0.4);
+  --rdp-shadow-float: 0 8px 28px rgba(0, 0, 0, 0.55);
 }
 
 /* NOTE: must live OUTSIDE @layer base — Tailwind v4 does not emit
@@ -55,6 +105,7 @@ body {
   font-family: var(--font-rdp), system-ui, sans-serif;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: none;
+  background-color: var(--rdp-bg);
 }
 
 @layer base {
@@ -64,10 +115,16 @@ body {
 }
 
 /* ============================================================
-   RedotPay component utilities
+   RedotPay component utilities (theme-aware)
    ============================================================ */
 
-/* Dark circular icon button (header, action circles) */
+/* Page canvas */
+.rdp-page {
+  background: var(--rdp-bg);
+  color: var(--rdp-text);
+}
+
+/* Circular icon button (header, action circles) */
 .rdp-circle {
   background: var(--rdp-surface);
   border-radius: 9999px;
@@ -79,8 +136,8 @@ body {
   border-radius: 9999px;
 }
 .rdp-chip-active {
-  background: #f8f8fa;
-  color: #000;
+  background: var(--rdp-chip-active-bg);
+  color: var(--rdp-chip-active-fg);
 }
 
 /* Card surface with large radius */
@@ -89,15 +146,33 @@ body {
   border-radius: 24px;
 }
 
-/* Primary white pill CTA ("Send now", "Deposit", "OK") */
+/* Primary pill CTA ("Send now", "Deposit", "OK", "Continue").
+   Black bg + white text in light mode; white bg + black text in dark. */
+.rdp-btn-primary {
+  background: var(--rdp-btn-primary-bg);
+  color: var(--rdp-btn-primary-fg);
+  border-radius: 9999px;
+  font-weight: 600;
+}
+.rdp-btn-primary:active {
+  opacity: 0.85;
+}
+.rdp-btn-primary:disabled {
+  opacity: 0.4;
+}
+
+/* Legacy alias kept for compatibility */
 .rdp-btn-white {
-  background: var(--rdp-white-btn);
-  color: #000;
+  background: var(--rdp-btn-primary-bg);
+  color: var(--rdp-btn-primary-fg);
   border-radius: 9999px;
   font-weight: 600;
 }
 .rdp-btn-white:active {
   opacity: 0.85;
+}
+.rdp-btn-white:disabled {
+  opacity: 0.4;
 }
 
 /* Signature red circle button (Scan) — solid brand red */
@@ -109,22 +184,42 @@ body {
   background: #c60020;
 }
 
-/* Floating bottom nav pill */
-.rdp-navpill {
-  background: rgba(28, 28, 30, 0.92);
+/* Floating bottom navigation bar — wide white rounded bar
+   (light) / dark elevated bar (dark), matching the original. */
+.rdp-navbar {
+  background: var(--rdp-nav-bg);
+  border-radius: 28px;
+  border: 1px solid var(--rdp-nav-border);
+  box-shadow: var(--rdp-shadow-nav);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border-radius: 9999px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
 }
 
-/* Active nav tab — soft red circle behind the icon (dark-mode
-   counterpart of the pink active circle in the light theme). */
+/* Active nav tab — gray pill (light) / soft red circle (dark) */
 .rdp-nav-active {
-  background: rgba(235, 0, 40, 0.18);
+  background: var(--rdp-nav-active);
 }
 
-/* Section title — semibold white */
+/* Sticky screen header */
+.rdp-header {
+  background: var(--rdp-header-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+/* Floating white chip / circle with soft shadow (header buttons) */
+.rdp-chip-float {
+  background: var(--rdp-float-bg);
+  border-radius: 9999px;
+  box-shadow: var(--rdp-shadow-chip);
+}
+
+/* Discover card (Assets tab) — light lavender by day, deep violet at night */
+.rdp-discover-card {
+  background: var(--rdp-discover-bg);
+}
+
+/* Section title — semibold primary text */
 .rdp-h2 {
   font-size: 20px;
   font-weight: 600;
@@ -166,6 +261,13 @@ body {
 }
 .h-safe-bottom {
   height: env(safe-area-inset-bottom, 0px);
+}
+/* Content padding that always clears the Dynamic Island / notch */
+.pt-safe {
+  padding-top: calc(env(safe-area-inset-top, 0px) + 0.75rem);
+}
+.pb-safe {
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.5rem);
 }
 
 /* Animations */

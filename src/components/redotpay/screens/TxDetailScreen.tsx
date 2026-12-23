@@ -15,17 +15,17 @@ export function TxDetailScreen() {
   if (!tx || tx.kind !== "card") return null;
 
   return (
-    <div className="rdp-screen-in flex min-h-full flex-col bg-black">
+    <div className="rdp-screen-in rdp-page flex min-h-full flex-col">
       <ScreenHeader title="" actions={<HelpShareActions />} />
 
       <div className="flex-1 px-4 pb-32">
         {/* ---------- Hero ---------- */}
         <section className="flex flex-col items-center gap-2.5 pb-6 pt-4">
-          <span className="flex h-[64px] w-[64px] items-center justify-center rounded-2xl bg-[#1C1C1E]">
+          <span className="flex h-[64px] w-[64px] items-center justify-center rounded-2xl bg-[var(--rdp-surface)]">
             <TxIconInner icon={tx.icon} />
           </span>
-          <h1 className="text-[18px] font-semibold text-white">{tx.merchant}</h1>
-          <p className="text-[32px] font-bold tracking-tight text-white">
+          <h1 className="text-[18px] font-semibold text-[var(--rdp-text)]">{tx.merchant}</h1>
+          <p className="text-[32px] font-bold tracking-tight text-[var(--rdp-text)]">
             {fmtAmount(tx.amount)} {tx.currency}
           </p>
           <p
@@ -41,7 +41,7 @@ export function TxDetailScreen() {
           {tx.category && (
             <span className="rdp-chip flex items-center gap-1.5 px-3 py-1">
               <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#EB0028]" />
-              <span className="text-[12.5px] font-medium text-white">
+              <span className="text-[12.5px] font-medium text-[var(--rdp-text)]">
                 {tx.category}
               </span>
             </span>
@@ -53,31 +53,31 @@ export function TxDetailScreen() {
           <div className="rdp-scroll-x hide-scrollbar -mx-4 gap-3 px-4">
             <button
               onClick={() => showToast("RedotPay Pro")}
-              className="flex h-[76px] w-[86%] shrink-0 items-center gap-3 rounded-2xl bg-[#1C1C1E] px-4 active:opacity-80"
+              className="flex h-[76px] w-[86%] shrink-0 items-center gap-3 rounded-2xl bg-[var(--rdp-surface)] px-4 active:opacity-80"
             >
-              <span className="flex-1 text-left text-[14px] font-semibold leading-snug text-white">
+              <span className="flex-1 text-left text-[14px] font-semibold leading-snug text-[var(--rdp-text)]">
                 RedotPay Pro for 3% cashback!
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="flex items-center gap-0.5 rounded-md bg-white px-1.5 py-0.5 text-[11px] font-bold text-black">
-                  Pay
+                <span className="flex items-center gap-0.5 rounded-md bg-[var(--rdp-text)] px-1.5 py-0.5 text-[11px] font-bold text-[var(--rdp-btn-primary-fg)]">
+                   Pay
                 </span>
-                <span className="rounded-md bg-white px-1.5 py-0.5 text-[11px] font-bold text-black">
+                <span className="rounded-md bg-[var(--rdp-text)] px-1.5 py-0.5 text-[11px] font-bold text-[var(--rdp-btn-primary-fg)]">
                   G Pay
                 </span>
               </span>
-              <ChevronRight className="h-4 w-4 text-[#8E8E93]" strokeWidth={2} />
+              <ChevronRight className="h-4 w-4 text-[var(--rdp-text-2)]" strokeWidth={2} />
             </button>
-            <div className="flex h-[76px] w-[86%] shrink-0 items-center justify-center rounded-2xl bg-[#1c1c1e]">
-              <p className="px-6 text-center text-[13.5px] font-semibold text-[#8E8E93]">
+            <div className="flex h-[76px] w-[86%] shrink-0 items-center justify-center rounded-2xl bg-[var(--rdp-surface)]">
+              <p className="px-6 text-center text-[13.5px] font-semibold text-[var(--rdp-text-2)]">
                 Send crypto, zero fees
               </p>
             </div>
           </div>
           <div className="mt-2.5 flex justify-center gap-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-white" />
-            <span className="h-1.5 w-1.5 rounded-full bg-white/25" />
-            <span className="h-1.5 w-1.5 rounded-full bg-white/25" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--rdp-text)]" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--rdp-text-3)]" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--rdp-text-3)]" />
           </div>
         </section>
 
@@ -96,7 +96,7 @@ export function TxDetailScreen() {
           )}
           <button
             onClick={() => showToast("View details")}
-            className="flex w-full items-center py-3 text-[13.5px] font-semibold text-[#8E8E93] underline underline-offset-4 active:opacity-70"
+            className="flex w-full items-center py-3 text-[13.5px] font-semibold text-[var(--rdp-text-2)] underline underline-offset-4 active:opacity-70"
           >
             Details
           </button>
@@ -104,7 +104,7 @@ export function TxDetailScreen() {
 
         {/* ---------- Transaction details ---------- */}
         <section>
-          <h2 className="pb-1 pt-2 text-[17px] font-semibold text-white">
+          <h2 className="pb-1 pt-2 text-[17px] font-semibold text-[var(--rdp-text)]">
             Transaction details
           </h2>
           <div>
@@ -139,11 +139,11 @@ function SummaryRow({
   bold?: boolean;
 }) {
   return (
-    <div className="flex items-center justify-between border-b border-white/[0.06] py-3.5 last:border-b-0">
-      <span className="text-[14px] text-[#8E8E93]">{label}</span>
+    <div className="flex items-center justify-between border-b border-[var(--rdp-border)] py-3.5 last:border-b-0">
+      <span className="text-[14px] text-[var(--rdp-text-2)]">{label}</span>
       <span
         className={cn(
-          "flex items-center gap-2 text-[14px] text-white",
+          "flex items-center gap-2 text-[14px] text-[var(--rdp-text)]",
           bold && "font-semibold"
         )}
       >
@@ -156,9 +156,9 @@ function SummaryRow({
 
 function DetailRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-start justify-between gap-6 border-b border-white/[0.06] py-3.5 last:border-b-0">
-      <span className="shrink-0 text-[14px] text-[#8E8E93]">{label}</span>
-      <span className="break-all text-right text-[14px] font-medium text-white">
+    <div className="flex items-start justify-between gap-6 border-b border-[var(--rdp-border)] py-3.5 last:border-b-0">
+      <span className="shrink-0 text-[14px] text-[var(--rdp-text-2)]">{label}</span>
+      <span className="break-all text-right text-[14px] font-medium text-[var(--rdp-text)]">
         {value}
       </span>
     </div>

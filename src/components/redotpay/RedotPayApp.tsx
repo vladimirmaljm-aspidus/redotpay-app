@@ -46,8 +46,8 @@ export function RedotPayApp() {
   }, []);
 
   return (
-    <div className="fixed inset-0 flex justify-center overflow-hidden bg-black">
-      <div className="relative h-full w-full max-w-[430px] bg-black text-white">
+    <div className="rdp-page fixed inset-0 flex justify-center overflow-hidden">
+      <div className="rdp-page relative h-full w-full max-w-[430px]">
         {/* Tab content */}
         {!splash && (
           <main className="hide-scrollbar h-full overflow-y-auto">
@@ -64,7 +64,7 @@ export function RedotPayApp() {
 
         {/* Stacked screen layer */}
         {screen && (
-          <div className="absolute inset-0 z-50 overflow-y-auto bg-black">
+          <div className="rdp-page absolute inset-0 z-50 overflow-y-auto">
             {screen === "transactions" && <TransactionsScreen />}
             {screen === "tx-detail" && <TxDetailScreen />}
             {screen === "deposit-detail" && <DepositDetailScreen />}
@@ -86,12 +86,12 @@ export function RedotPayApp() {
           <button
             onClick={clearToast}
             className={cn(
-              "fixed bottom-24 left-1/2 z-[80] max-w-[85%] -translate-x-1/2 rounded-full px-5 py-3 text-center text-[13.5px] font-medium shadow-xl",
+              "fixed bottom-28 left-1/2 z-[80] max-w-[85%] -translate-x-1/2 rounded-full px-5 py-3 text-center text-[13.5px] font-medium shadow-xl",
               toast.tone === "success"
                 ? "bg-[#34C759] text-white"
                 : toast.tone === "error"
                   ? "bg-[#EB0028] text-white"
-                  : "bg-[#2A2A2C] text-white"
+                  : "bg-[var(--rdp-surface-2)] text-[var(--rdp-text)]"
             )}
           >
             {toast.msg}
@@ -102,14 +102,21 @@ export function RedotPayApp() {
   );
 }
 
-/** Splash — red RedotPay logo centered on black (1:1 with reference). */
+/** Splash — RedotPay logo centered: red on white (day) / white on
+ * black (night), following the system theme like the original. */
 function Splash() {
   return (
-    <div className="absolute inset-0 z-[90] flex items-center justify-center bg-black">
+    <div className="rdp-page absolute inset-0 z-[90] flex items-center justify-center">
       <img
         src="/brand/redotpay-logo.png"
         alt="RedotPay"
-        className="h-[52px] w-auto select-none"
+        className="h-[52px] w-auto select-none dark:hidden"
+        draggable={false}
+      />
+      <img
+        src="/brand/redotpay-logo-white.png"
+        alt="RedotPay"
+        className="hidden h-[52px] w-auto select-none dark:block"
         draggable={false}
       />
     </div>

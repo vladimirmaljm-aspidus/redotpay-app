@@ -54,10 +54,10 @@ export function CardsScreen() {
   ];
 
   return (
-    <div className="rdp-fade-up flex flex-col gap-6 px-4 pb-44 pt-3">
+    <div className="rdp-fade-up flex flex-col gap-6 px-4 pb-44 pt-safe">
       {/* ---------- Header ---------- */}
       <header className="flex items-center justify-between">
-        <h1 className="text-[28px] font-bold tracking-tight text-white">Cards</h1>
+        <h1 className="text-[28px] font-bold tracking-tight text-[var(--rdp-text)]">Cards</h1>
         <div className="flex items-center gap-2.5">
           <button
             aria-label="Card style"
@@ -77,14 +77,14 @@ export function CardsScreen() {
             onClick={() => showToast("Manage cards")}
             className="rdp-circle flex h-9 w-9 items-center justify-center active:opacity-70"
           >
-            <Wallet className="h-[17px] w-[17px] text-white" strokeWidth={1.8} />
+            <Wallet className="h-[17px] w-[17px] text-[var(--rdp-text)]" strokeWidth={1.8} />
           </button>
           <button
             aria-label="Add card"
             onClick={() => openScreen("under-review")}
             className="rdp-circle flex h-9 w-9 items-center justify-center active:opacity-70"
           >
-            <Plus className="h-[19px] w-[19px] text-white" strokeWidth={2} />
+            <Plus className="h-[19px] w-[19px] text-[var(--rdp-text)]" strokeWidth={2} />
           </button>
         </div>
       </header>
@@ -138,9 +138,9 @@ export function CardsScreen() {
               aria-label={label}
             >
               <span className="rdp-circle flex h-[52px] w-[52px] items-center justify-center">
-                <Icon className="h-[21px] w-[21px] text-white" strokeWidth={1.8} />
+                <Icon className="h-[21px] w-[21px] text-[var(--rdp-text)]" strokeWidth={1.8} />
               </span>
-              <span className="text-[12.5px] font-medium text-white">{label}</span>
+              <span className="text-[12.5px] font-medium text-[var(--rdp-text)]">{label}</span>
             </button>
           ))}
         </div>
@@ -148,13 +148,13 @@ export function CardsScreen() {
         {/* Apple Wallet status */}
         <button
           onClick={() => showToast("Already added to Apple Wallet")}
-          className="mt-4 flex w-full items-center justify-center gap-2.5 rounded-2xl bg-[#1C1C1E] py-3 active:opacity-70"
+          className="mt-4 flex w-full items-center justify-center gap-2.5 rounded-2xl bg-[var(--rdp-surface)] py-3 active:opacity-70"
         >
           <span className="flex items-center gap-1 rounded-md bg-white px-1.5 py-0.5">
             <AppleGlyph className="h-3.5 w-3.5 fill-black" />
             <span className="text-[13px] font-semibold text-black">Pay</span>
           </span>
-          <span className="text-[14px] text-[#8E8E93]">Added to Apple Wallet</span>
+          <span className="text-[14px] text-[var(--rdp-text-2)]">Added to Apple Wallet</span>
         </button>
       </section>
 
@@ -184,20 +184,20 @@ export function CardsScreen() {
       <section>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <BarChart3 className="h-[18px] w-[18px] text-[#8E8E93]" strokeWidth={2} />
-            <h2 className="text-[17px] font-semibold text-white">Transactions</h2>
+            <BarChart3 className="h-[18px] w-[18px] text-[var(--rdp-text-2)]" strokeWidth={2} />
+            <h2 className="text-[17px] font-semibold text-[var(--rdp-text)]">Transactions</h2>
           </div>
           <button
             aria-label="More"
             onClick={() => openScreen("transactions")}
             className="rdp-circle flex h-8 w-8 items-center justify-center"
           >
-            <MoreHorizontal className="h-4 w-4 text-white" strokeWidth={2} />
+            <MoreHorizontal className="h-4 w-4 text-[var(--rdp-text)]" strokeWidth={2} />
           </button>
         </div>
 
         <div className="mt-1">
-          <p className="py-2 text-[13px] font-semibold text-[#8E8E93]">Tue, Dec 22</p>
+          <p className="py-2 text-[13px] font-semibold text-[var(--rdp-text-2)]">Tue, Dec 22</p>
           {transactions
             .filter((t) => t.cardLast4)
             .slice(0, 3)
@@ -209,10 +209,10 @@ export function CardsScreen() {
               >
                 <TxIcon icon={tx.icon} size={44} />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[15px] font-semibold text-white">
+                  <p className="truncate text-[15px] font-semibold text-[var(--rdp-text)]">
                     {tx.merchant}
                   </p>
-                  <p className="mt-0.5 text-[12.5px] text-[#8E8E93]">
+                  <p className="mt-0.5 text-[12.5px] text-[var(--rdp-text-2)]">
                     2026-12-22 {fmtShortTime(tx.timestamp)}
                   </p>
                 </div>
@@ -220,7 +220,7 @@ export function CardsScreen() {
                   <p
                     className={cn(
                       "text-[15px] font-semibold",
-                      tx.amount < 0 ? "text-white" : "text-[#34C759]"
+                      tx.amount < 0 ? "text-[var(--rdp-text)]" : "text-[var(--rdp-green)]"
                     )}
                   >
                     {fmtAmount(tx.amount)} {tx.currency}

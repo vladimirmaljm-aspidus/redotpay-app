@@ -14,7 +14,7 @@ export function TxIcon({ icon, size = 44 }: { icon: TxIconType; size?: number })
   };
   return (
     <span
-      className="flex shrink-0 items-center justify-center rounded-full bg-[#1C1C1E] text-white"
+      className="flex shrink-0 items-center justify-center rounded-full bg-[var(--rdp-surface)] text-[var(--rdp-text)]"
       style={{ width: size, height: size }}
       aria-hidden="true"
     >

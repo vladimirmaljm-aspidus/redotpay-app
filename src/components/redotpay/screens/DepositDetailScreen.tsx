@@ -25,24 +25,24 @@ export function DepositDetailScreen() {
   };
 
   return (
-    <div className="rdp-screen-in flex min-h-full flex-col bg-black">
+    <div className="rdp-screen-in rdp-page flex min-h-full flex-col">
       <ScreenHeader
         title=""
         actions={
           <HeaderAction label="Help" onClick={() => showToast("Help center")}>
-            <CircleHelp className="h-[18px] w-[18px] text-white" strokeWidth={1.8} />
+            <CircleHelp className="h-[18px] w-[18px] text-[var(--rdp-text)]" strokeWidth={1.8} />
           </HeaderAction>
         }
       />
 
       <div className="flex-1 px-4 pb-32">
         {/* ---------- Hero ---------- */}
-        <section className="flex flex-col items-center gap-2 border-b border-white/[0.08] pb-6 pt-4">
-          <span className="flex h-[64px] w-[64px] items-center justify-center rounded-full bg-[#1C1C1E]">
-            <span className="text-[32px] font-light text-white">+</span>
+        <section className="flex flex-col items-center gap-2 border-b border-[var(--rdp-border)] pb-6 pt-4">
+          <span className="flex h-[64px] w-[64px] items-center justify-center rounded-full bg-[var(--rdp-surface)]">
+            <span className="text-[32px] font-light text-[var(--rdp-text)]">+</span>
           </span>
-          <h1 className="text-[18px] font-semibold text-white">Deposit details</h1>
-          <p className="text-[32px] font-bold tracking-tight text-white">
+          <h1 className="text-[18px] font-semibold text-[var(--rdp-text)]">Deposit details</h1>
+          <p className="text-[32px] font-bold tracking-tight text-[var(--rdp-text)]">
             {fmtAmount(tx.amount)} {tx.currency}
           </p>
           <p className="text-[14px] font-medium text-[#F29900]">
@@ -51,12 +51,12 @@ export function DepositDetailScreen() {
         </section>
 
         {/* ---------- Segmented toggle ---------- */}
-        <div className="flex gap-1 rounded-full bg-[#1C1C1E] p-1 my-4">
+        <div className="flex gap-1 rounded-full bg-[var(--rdp-surface)] p-1 my-4">
           <button
             onClick={() => setTab("status")}
             className={cn(
               "h-10 flex-1 rounded-full text-[14px] font-semibold transition-colors",
-              tab === "status" ? "bg-[#F8F8FA] text-black" : "text-[#8E8E93]"
+              tab === "status" ? "rdp-chip-active" : "text-[var(--rdp-text-2)]"
             )}
           >
             Status
@@ -65,7 +65,7 @@ export function DepositDetailScreen() {
             onClick={() => setTab("details")}
             className={cn(
               "h-10 flex-1 rounded-full text-[14px] font-semibold transition-colors",
-              tab === "details" ? "bg-[#F8F8FA] text-black" : "text-[#8E8E93]"
+              tab === "details" ? "rdp-chip-active" : "text-[var(--rdp-text-2)]"
             )}
           >
             Details
@@ -82,15 +82,15 @@ export function DepositDetailScreen() {
                     <Check className="h-[14px] w-[14px] text-white" strokeWidth={3} />
                   </span>
                   {i < (tx.timeline?.length ?? 0) - 1 && (
-                    <span className="w-[2px] flex-1 bg-[#1C1C1E]" />
+                    <span className="w-[2px] flex-1 bg-[var(--rdp-surface)]" />
                   )}
                 </div>
                 <div className={cn("flex-1", i < (tx.timeline?.length ?? 0) - 1 && "pb-6")}>
-                  <p className="text-[15.5px] font-semibold text-white">
+                  <p className="text-[15.5px] font-semibold text-[var(--rdp-text)]">
                     {step.title}
                   </p>
-                  <p className="mt-0.5 text-[12.5px] text-[#8E8E93]">{step.time}</p>
-                  <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#8E8E93]">
+                  <p className="mt-0.5 text-[12.5px] text-[var(--rdp-text-2)]">{step.time}</p>
+                  <p className="mt-1.5 text-[13.5px] leading-relaxed text-[var(--rdp-text-2)]">
                     {step.desc}
                   </p>
                 </div>
@@ -101,7 +101,7 @@ export function DepositDetailScreen() {
           /* ---------- Details ---------- */
           <section className="flex flex-col gap-4">
             <div>
-              <h2 className="pb-1 text-[17px] font-semibold text-white">
+              <h2 className="pb-1 text-[17px] font-semibold text-[var(--rdp-text)]">
                 Funding summary
               </h2>
               <div>
@@ -121,7 +121,7 @@ export function DepositDetailScreen() {
             </div>
 
             <div>
-              <h2 className="pb-1 text-[17px] font-semibold text-white">
+              <h2 className="pb-1 text-[17px] font-semibold text-[var(--rdp-text)]">
                 Transaction details
               </h2>
               <div>
@@ -173,11 +173,11 @@ function KVRow({
   valueClass?: string;
 }) {
   return (
-    <div className="flex items-start justify-between gap-4 border-b border-white/[0.06] py-3.5 last:border-b-0">
-      <span className="shrink-0 text-[14px] text-[#8E8E93]">{label}</span>
+    <div className="flex items-start justify-between gap-4 border-b border-[var(--rdp-border)] py-3.5 last:border-b-0">
+      <span className="shrink-0 text-[14px] text-[var(--rdp-text-2)]">{label}</span>
       <span
         className={cn(
-          "flex min-w-0 items-center gap-1.5 break-all text-right text-[13.5px] font-medium text-white",
+          "flex min-w-0 items-center gap-1.5 break-all text-right text-[13.5px] font-medium text-[var(--rdp-text)]",
           valueClass
         )}
       >
@@ -188,7 +188,7 @@ function KVRow({
             aria-label={`Copy ${label}`}
             className="shrink-0 active:opacity-60"
           >
-            <Copy className="h-3.5 w-3.5 text-[#8E8E93]" strokeWidth={2} />
+            <Copy className="h-3.5 w-3.5 text-[var(--rdp-text-2)]" strokeWidth={2} />
           </button>
         )}
       </span>

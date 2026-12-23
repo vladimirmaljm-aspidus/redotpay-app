@@ -25,7 +25,7 @@ export function NotificationsScreen() {
   if (!data) return null;
 
   return (
-    <div className="rdp-screen-in flex min-h-full flex-col bg-black">
+    <div className="rdp-screen-in rdp-page flex min-h-full flex-col">
       <ScreenHeader
         title="Notifications"
         actions={
@@ -33,7 +33,7 @@ export function NotificationsScreen() {
             label="Clear all"
             onClick={() => showToast("Notifications cleared")}
           >
-            <Trash2 className="h-[16px] w-[16px] text-white" strokeWidth={1.8} />
+            <Trash2 className="h-[16px] w-[16px] text-[var(--rdp-text)]" strokeWidth={1.8} />
           </HeaderAction>
         }
       />
@@ -46,7 +46,7 @@ export function NotificationsScreen() {
             onClick={() => setFilter(f)}
             className={cn(
               "h-9 rounded-full px-4 text-[13px] font-semibold transition-colors",
-              filter === f ? "bg-[#F8F8FA] text-black" : "bg-[#1C1C1E] text-white"
+              filter === f ? "rdp-chip-active" : "bg-[var(--rdp-surface)] text-[var(--rdp-text)]"
             )}
           >
             {f}
@@ -64,16 +64,16 @@ export function NotificationsScreen() {
           return (
             <div
               key={n.id}
-              className="flex gap-3 border-b border-white/[0.06] py-4"
+              className="flex gap-3 border-b border-[var(--rdp-border)] py-4"
             >
               <span className="rdp-circle flex h-[42px] w-[42px] shrink-0 items-center justify-center">
-                <Mail className="h-[18px] w-[18px] text-white" strokeWidth={1.7} />
+                <Mail className="h-[18px] w-[18px] text-[var(--rdp-text)]" strokeWidth={1.7} />
               </span>
               <div className="min-w-0 flex-1">
                 <p
                   className={cn(
                     "text-[14.5px] font-semibold leading-snug",
-                    n.read ? "text-[#8E8E93]" : "text-white"
+                    n.read ? "text-[var(--rdp-text-2)]" : "text-[var(--rdp-text)]"
                   )}
                 >
                   {n.title}
@@ -83,7 +83,7 @@ export function NotificationsScreen() {
                     <p
                       className={cn(
                         "text-[13px] leading-relaxed",
-                        n.read ? "text-[#48484A]" : "text-[#8E8E93]"
+                        n.read ? "text-[var(--rdp-text-3)]" : "text-[var(--rdp-text-2)]"
                       )}
                     >
                       {txLine1}
@@ -91,7 +91,7 @@ export function NotificationsScreen() {
                     <p
                       className={cn(
                         "text-[13px] leading-relaxed",
-                        n.read ? "text-[#48484A]" : "text-[#8E8E93]"
+                        n.read ? "text-[var(--rdp-text-3)]" : "text-[var(--rdp-text-2)]"
                       )}
                     >
                       {txLine2}
@@ -101,7 +101,7 @@ export function NotificationsScreen() {
                   <p
                     className={cn(
                       "mt-1 text-[13px] leading-relaxed",
-                      n.read ? "text-[#48484A]" : "text-[#8E8E93]"
+                      n.read ? "text-[var(--rdp-text-3)]" : "text-[var(--rdp-text-2)]"
                     )}
                   >
                     {truncated ? n.body.slice(0, 88) + "…" : n.body}
@@ -112,7 +112,7 @@ export function NotificationsScreen() {
                   <span
                     className={cn(
                       "text-[11.5px]",
-                      n.read ? "text-[#48484A]" : "text-[#8E8E93]"
+                      n.read ? "text-[var(--rdp-text-3)]" : "text-[var(--rdp-text-2)]"
                     )}
                   >
                     {n.time}
@@ -120,7 +120,7 @@ export function NotificationsScreen() {
                   {n.body.length > 90 && (
                     <button
                       onClick={() => setExpanded(open ? null : n.id)}
-                      className="flex items-center gap-1 text-[12.5px] font-medium text-[#8E8E93] active:opacity-70"
+                      className="flex items-center gap-1 text-[12.5px] font-medium text-[var(--rdp-text-2)] active:opacity-70"
                     >
                       {open ? "Collapse" : "Expand"}
                       <ChevronDown
@@ -135,7 +135,7 @@ export function NotificationsScreen() {
           );
         })}
         {items.length === 0 && (
-          <p className="py-16 text-center text-[14px] text-[#8E8E93]">
+          <p className="py-16 text-center text-[14px] text-[var(--rdp-text-2)]">
             No notifications
           </p>
         )}
