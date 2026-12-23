@@ -38,26 +38,24 @@ export function PMark({ size = 32 }: { size?: number }) {
   );
 }
 
-/** Tether (USDT) coin badge — teal circle with white ₮. */
+/** Tether (USDT) coin badge — the exact mark used by the real app:
+    teal circle with the white shield and the Tether "T" glyph. */
 export function UsdtBadge({ size = 28 }: { size?: number }) {
   return (
-    <span
-      className="flex shrink-0 items-center justify-center rounded-full font-bold text-white"
-      style={{
-        width: size,
-        height: size,
-        background: "#26A17B",
-        fontSize: size * 0.56,
-        lineHeight: 1,
-      }}
-      aria-label="USDT"
-    >
-      ₮
-    </span>
+    <img
+      src="/brand/usdt.png"
+      alt="USDT"
+      width={size}
+      height={size}
+      draggable={false}
+      decoding="async"
+      className="shrink-0 select-none"
+      style={{ width: size, height: size }}
+    />
   );
 }
 
-/** UAE dirham badge — UAE flag circle with "AED". */
+/** UAE flag badge — plain circular flag (like the real app). */
 export function AedBadge({ size = 28 }: { size?: number }) {
   return (
     <span
@@ -73,21 +71,15 @@ export function AedBadge({ size = 28 }: { size?: number }) {
             "linear-gradient(to right, #C8102E 0%, #C8102E 25%, transparent 25%), linear-gradient(to bottom, #007A3D 0%, #007A3D 33.3%, #FFFFFF 33.3%, #FFFFFF 66.6%, #000000 66.6%, #000000 100%)",
         }}
       />
-      <span
-        className="relative flex h-[62%] w-[62%] items-center justify-center rounded-full bg-[#1c1c1e] font-bold text-white"
-        style={{ fontSize: size * 0.24, lineHeight: 1 }}
-      >
-        AED
-      </span>
     </span>
   );
 }
 
-/** Pixel-art user avatar (lion) — circular. */
+/** Pixel-art user avatar (lion) — circular, extracted from the real app. */
 export function AvatarLion({ size = 40 }: { size?: number }) {
   return (
     <img
-      src="/brand/avatar-lion.png"
+      src="/brand/avatar-lion-real.png"
       alt="Profile"
       width={size}
       height={size}
@@ -98,11 +90,11 @@ export function AvatarLion({ size = 40 }: { size?: number }) {
   );
 }
 
-/** Pixel-art bear avatar (deki) — circular. */
+/** Pixel-art bear avatar (deki) — circular, extracted from the real app. */
 export function AvatarBear({ size = 56 }: { size?: number }) {
   return (
     <img
-      src="/brand/avatar-bear.png"
+      src="/brand/avatar-bear-real.png"
       alt="deki"
       width={size}
       height={size}
@@ -113,16 +105,21 @@ export function AvatarBear({ size = 56 }: { size?: number }) {
   );
 }
 
-/** Status text color helper. */
+/** Status text color helper — theme-aware green/orange/red. */
 export function statusColor(status: string): string {
   switch (status) {
     case "Cleared":
-      return "text-[#34C759]";
+    case "Successful":
+      return "text-[var(--rdp-green)]";
     case "Authorized":
     case "Pending":
     case "Processing":
-      return "text-[#F29900]";
+      return "text-[var(--rdp-orange)]";
+    case "Declined":
+    case "Rejected":
+    case "Failed":
+      return "text-[var(--rdp-red)]";
     default:
-      return "text-[#8E8E93]";
+      return "text-[var(--rdp-text-2)]";
   }
 }

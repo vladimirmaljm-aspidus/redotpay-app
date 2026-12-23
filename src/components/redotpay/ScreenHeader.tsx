@@ -6,6 +6,7 @@ import { useRdp } from "@/lib/redotpay/store";
 /**
  * Screen header for stacked (non-tab) screens:
  * back arrow on the left, centered title, optional action buttons.
+ * Respects the Dynamic Island safe area on top.
  */
 export function ScreenHeader({
   title,
@@ -19,17 +20,17 @@ export function ScreenHeader({
   const closeScreen = useRdp((s) => s.closeScreen);
   const back = onBack ?? closeScreen;
   return (
-    <header className="safe-top sticky top-0 z-30 bg-black/80 backdrop-blur-xl">
+    <header className="rdp-header safe-top sticky top-0 z-30">
       <div className="relative flex h-[52px] items-center px-4">
         <button
           onClick={back}
           aria-label="Back"
-          className="flex h-10 w-10 items-center justify-center rounded-full active:bg-white/5"
+          className="flex h-10 w-10 items-center justify-center rounded-full active:bg-[var(--rdp-divider)]"
         >
-          <ArrowLeft className="h-6 w-6 text-white" strokeWidth={2} />
+          <ArrowLeft className="h-6 w-6 text-[var(--rdp-text)]" strokeWidth={2} />
         </button>
         {title && (
-          <h1 className="absolute inset-x-0 text-center text-[17px] font-semibold text-white">
+          <h1 className="pointer-events-none absolute inset-x-0 text-center text-[17px] font-semibold text-[var(--rdp-text)]">
             {title}
           </h1>
         )}
@@ -66,10 +67,10 @@ export function HelpShareActions() {
   return (
     <>
       <HeaderAction label="Help" onClick={() => showToast("Help center coming soon")}>
-        <CircleHelp className="h-[18px] w-[18px] text-white" strokeWidth={1.8} />
+        <CircleHelp className="h-[18px] w-[18px] text-[var(--rdp-text)]" strokeWidth={1.8} />
       </HeaderAction>
       <HeaderAction label="Share" onClick={() => showToast("Receipt shared")}>
-        <Share2 className="h-[18px] w-[18px] text-white" strokeWidth={1.8} />
+        <Share2 className="h-[18px] w-[18px] text-[var(--rdp-text)]" strokeWidth={1.8} />
       </HeaderAction>
     </>
   );

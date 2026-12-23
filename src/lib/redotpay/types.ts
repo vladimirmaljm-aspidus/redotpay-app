@@ -2,7 +2,7 @@
    RedotPay — domain types
    ============================================================ */
 
-export type TxStatus = "Authorized" | "Pending" | "Cleared";
+export type TxStatus = "Authorized" | "Pending" | "Cleared" | "Declined";
 export type TxKind = "card" | "deposit";
 export type TxIcon = "car" | "taxi" | "store" | "plus" | "building";
 
@@ -73,6 +73,16 @@ export interface Profile {
   totalValue: number;
   currency: "AED";
   hideBalance: boolean;
+  /** Masked email shown on the Profile page. */
+  email: string;
+  /** Account UID (copyable). */
+  uid: string;
+  /** Reward points balance. */
+  points: number;
+  /** KYC verification badges. */
+  kyc: string[];
+  /** App version shown in About us. */
+  appVersion: string;
 }
 
 export interface ExchangeRates {
@@ -105,4 +115,5 @@ export type ScreenId =
   | "receive"
   | "scan"
   | "more"
-  | "deposit";
+  | "deposit"
+  | "profile";

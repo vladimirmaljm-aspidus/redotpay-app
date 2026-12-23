@@ -10,11 +10,16 @@ import type { BootstrapPayload } from "./types";
 
 export const DATA: BootstrapPayload = {
   profile: {
-    name: "RedotPay User",
-    avatar: "/brand/avatar-lion.png",
+    name: "Vladimir Maljm",
+    avatar: "/brand/avatar-lion-real.png",
     totalValue: 336.51,
     currency: "AED",
     hideBalance: false,
+    email: "vma***@gmail.com",
+    uid: "1270326394",
+    points: 84.45,
+    kyc: ["Approved", "Basic"],
+    appVersion: "V4.0.2",
   },
 
   card: {
@@ -53,7 +58,7 @@ export const DATA: BootstrapPayload = {
       timestamp: "2026-12-22T08:29:25",
       amount: -45.5,
       currency: "AED",
-      status: "Authorized",
+      status: "Cleared",
       points: 12.66,
     },
     {
@@ -65,7 +70,7 @@ export const DATA: BootstrapPayload = {
       timestamp: "2026-12-21T20:52:46",
       amount: -21.0,
       currency: "AED",
-      status: "Authorized",
+      status: "Cleared",
       points: 5.84,
     },
     {
@@ -76,7 +81,7 @@ export const DATA: BootstrapPayload = {
       timestamp: "2026-12-21T16:56:29",
       amount: 18000.0,
       currency: "EUR",
-      status: "Pending",
+      status: "Declined",
       orderId: "PIN20261221125628358064",
       channelTxId: "33f1b3e0-f5a5-49ec-b2af-f264b9888abb",
       remittance: "BOROW",
@@ -95,6 +100,11 @@ export const DATA: BootstrapPayload = {
           time: "2026-12-21 16:56:29",
           desc: "Under review by our payments partner. Est. arrival: 1-3 business days.",
         },
+        {
+          title: "Declined",
+          time: "2026-12-23 18:24:07",
+          desc: "The review did not pass due to incomplete documentation. Please resubmit with complete supporting documents or contact customer support.",
+        },
       ],
     },
     {
@@ -105,7 +115,7 @@ export const DATA: BootstrapPayload = {
       timestamp: "2026-12-21T16:52:47",
       amount: 19980.0,
       currency: "EUR",
-      status: "Pending",
+      status: "Declined",
       orderId: "PIN20261221125247125374",
       channelTxId: "a4c2e8f1-7b3d-4e9a-8c21-5d0f6b7e9a11",
       remittance: "BOROW",
@@ -124,6 +134,11 @@ export const DATA: BootstrapPayload = {
           time: "2026-12-21 16:52:47",
           desc: "Under review by our payments partner. Est. arrival: 1-3 business days.",
         },
+        {
+          title: "Declined",
+          time: "2026-12-23 19:05:33",
+          desc: "The review did not pass due to incomplete documentation. Please resubmit with complete supporting documents or contact customer support.",
+        },
       ],
     },
     {
@@ -134,7 +149,7 @@ export const DATA: BootstrapPayload = {
       timestamp: "2026-12-21T16:51:29",
       amount: 9980.0,
       currency: "EUR",
-      status: "Pending",
+      status: "Declined",
       orderId: "PIN20261221125129369240",
       channelTxId: "c7d9a2b4-6e1f-4b8c-9a3d-2e5f7a8b0c12",
       remittance: "BOROW",
@@ -153,13 +168,18 @@ export const DATA: BootstrapPayload = {
           time: "2026-12-21 16:51:29",
           desc: "Under review by our payments partner. Est. arrival: 1-3 business days.",
         },
+        {
+          title: "Declined",
+          time: "2026-12-23 20:11:41",
+          desc: "The review did not pass due to incomplete documentation. Please resubmit with complete supporting documents or contact customer support.",
+        },
       ],
     },
     {
       id: "tx-future-link",
       kind: "card",
       merchant: "FUTURE LINK LLC",
-      icon: "building",
+      icon: "taxi",
       cardLast4: "7867",
       timestamp: "2026-12-20T01:44:13",
       amount: -30.0,
@@ -173,7 +193,7 @@ export const DATA: BootstrapPayload = {
     {
       id: "rcp-deki",
       name: "deki",
-      avatar: "/brand/avatar-bear.png",
+      avatar: "/brand/avatar-bear-real.png",
     },
   ],
 

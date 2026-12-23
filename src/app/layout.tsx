@@ -1,13 +1,41 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { ServiceWorkerRegister } from "@/components/redotpay/ServiceWorkerRegister";
+import { ThemeWatcher } from "@/components/redotpay/ThemeWatcher";
 
-const jakarta = Plus_Jakarta_Sans({
-  variable: "--font-jakarta",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+/*
+ * Euclid Circular A — the official RedotPay brand typeface (served
+ * from redotpay.com as "Redotpay-Regular/Bold.otf"). This is the exact
+ * font the original app uses, so letterforms match 1:1.
+ * Weight mapping with only 400/700 available:
+ *   400/500 → Regular, 600/700/800 → Bold.
+ */
+const rdpFont = localFont({
+  src: [
+    { path: "./fonts/Redotpay-Regular.otf", weight: "400", style: "normal" },
+    { path: "./fonts/Redotpay-Bold.otf", weight: "700", style: "normal" },
+  ],
+  variable: "--font-rdp",
+  display: "swap",
+  fallback: ["system-ui", "sans-serif"],
 });
+
+/*
+ * Theme bootstrap — runs synchronously before first paint.
+ * The original RedotPay app follows the system appearance:
+ * white UI during the day, black UI at night. We mirror that by
+ * toggling the `dark` class from `prefers-color-scheme` and by
+ * adjusting the iOS status-bar style meta (black-translucent at
+ * night, default during the day).
+ */
+const themeBootstrap = `(function(){try{
+var d=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+var el=document.documentElement;
+if(d){el.classList.add('dark');}
+var sb=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+if(sb){sb.setAttribute('content',d?'black-translucent':'default');}
+}catch(e){}})();`;
 
 export const metadata: Metadata = {
   title: "RedotPay",
@@ -28,33 +56,39 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#000000",
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
   viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#000000" },
+  ],
 };
 
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <head>
+        {/* Apply the system theme before anything paints (no flash). */}
+        <script dangerouslySetInnerHTML={{ __html: themeBootstrap }} />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        <meta
+          name="apple-mobile-web-app-status-bar-style"
+          content="black-translucent"
+        />
         <meta name="apple-mobile-web-app-title" content="RedotPay" />
         <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
         <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
       </head>
-      <body
-        className={`${jakarta.variable} antialiased bg-black text-white`}
-        style={{ backgroundColor: "#000" }}
-      >
+      <body className={`${rdpFont.variable} antialiased rdp-page`}>
         {children}
         <ServiceWorkerRegister />
+        <ThemeWatcher />
       </body>
     </html>
   );
