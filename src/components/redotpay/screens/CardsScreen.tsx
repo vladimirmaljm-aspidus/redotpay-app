@@ -54,7 +54,7 @@ export function CardsScreen() {
   ];
 
   return (
-    <div className="rdp-fade-up flex flex-col gap-6 px-4 pb-40 pt-3">
+    <div className="rdp-fade-up flex flex-col gap-6 px-4 pb-44 pt-3">
       {/* ---------- Header ---------- */}
       <header className="flex items-center justify-between">
         <h1 className="text-[28px] font-bold tracking-tight text-white">Cards</h1>
@@ -93,15 +93,26 @@ export function CardsScreen() {
       <section>
         <div
           className="relative aspect-[1.6/1] w-full overflow-hidden rounded-[24px] p-5"
-          style={{ background: "#7085CB" }}
+          style={{
+            background:
+              "linear-gradient(128deg, #8398D8 0%, #7085CB 42%, #5A6EB8 100%)",
+          }}
         >
+          {/* Subtle diagonal sheen */}
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(115deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.05) 32%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.12) 100%)",
+            }}
+          />
 
-          {/* RedotPay logo top-left */}
+          {/* RedotPay logo top-left (official white wordmark) */}
           <div className="relative flex h-6 items-center">
             <img
-              src="/brand/redotpay-logo.png"
+              src="/brand/redotpay-logo-white.png"
               alt="RedotPay"
-              className="h-[16px] w-auto brightness-0 invert"
+              className="h-[15px] w-auto select-none"
               draggable={false}
             />
           </div>
@@ -209,7 +220,7 @@ export function CardsScreen() {
                   <p
                     className={cn(
                       "text-[15px] font-semibold",
-                      tx.amount < 0 ? "text-[#F29900]" : "text-[#34C759]"
+                      tx.amount < 0 ? "text-white" : "text-[#34C759]"
                     )}
                   >
                     {fmtAmount(tx.amount)} {tx.currency}

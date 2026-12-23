@@ -29,7 +29,7 @@ export function ScreenHeader({
           <ArrowLeft className="h-6 w-6 text-white" strokeWidth={2} />
         </button>
         {title && (
-          <h1 className="absolute inset-x-0 text-center text-[17px] font-semibold text-white">
+          <h1 className="pointer-events-none absolute inset-x-0 text-center text-[17px] font-semibold text-white">
             {title}
           </h1>
         )}

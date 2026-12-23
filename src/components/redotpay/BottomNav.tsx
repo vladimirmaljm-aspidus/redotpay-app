@@ -14,14 +14,15 @@ const TABS: { id: TabId; label: string; icon: typeof House }[] = [
 
 /**
  * Floating pill nav — Home | Card | Recipients | Assets + detached
- * circular Trade button. Matches the real RedotPay layout.
+ * circular Trade button. Active tab shows the icon inside a soft red
+ * circle, matching the official app.
  */
 export function BottomNav() {
   const tab = useRdp((s) => s.tab);
   const setTab = useRdp((s) => s.setTab);
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center pb-5">
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center pb-[max(1.25rem,env(safe-area-inset-bottom))]">
       <div className="pointer-events-auto flex items-center gap-1">
         {/* Main pill */}
         <nav
@@ -38,19 +39,28 @@ export function BottomNav() {
                 aria-selected={active}
                 aria-label={label}
                 onClick={() => setTab(id)}
-                className={cn(
-                  "flex h-12 w-[68px] flex-col items-center justify-center gap-0.5 rounded-full transition-colors",
-                  active ? "text-[#EB0028]" : "text-[#8E8E93]"
-                )}
+                className="flex h-[58px] w-[66px] flex-col items-center justify-center gap-0.5 rounded-full transition-colors"
               >
-                <Icon
-                  className="h-[22px] w-[22px]"
-                  strokeWidth={active ? 2.2 : 1.8}
-                />
+                <span
+                  className={cn(
+                    "flex h-8 w-8 items-center justify-center rounded-full transition-colors",
+                    active && "rdp-nav-active"
+                  )}
+                >
+                  <Icon
+                    className={cn(
+                      "h-[20px] w-[20px] transition-colors",
+                      active ? "text-[#EB0028]" : "text-[#8E8E93]"
+                    )}
+                    strokeWidth={active ? 2.2 : 1.8}
+                  />
+                </span>
                 <span
                   className={cn(
                     "text-[10px] leading-none",
-                    active ? "font-semibold" : "font-medium"
+                    active
+                      ? "font-semibold text-[#EB0028]"
+                      : "font-medium text-[#8E8E93]"
                   )}
                 >
                   {label}
@@ -66,12 +76,15 @@ export function BottomNav() {
           aria-selected={tab === "trade"}
           onClick={() => setTab("trade")}
           className={cn(
-            "pointer-events-auto rdp-navpill ml-2.5 flex h-[56px] w-[56px] items-center justify-center transition-colors",
+            "rdp-navpill pointer-events-auto ml-2.5 flex h-[58px] w-[58px] items-center justify-center transition-colors",
             tab === "trade" ? "text-[#EB0028]" : "text-[#8E8E93]"
           )}
         >
           <ChartLine
-            className="h-[24px] w-[24px]"
+            className={cn(
+              "h-[23px] w-[23px]",
+              tab === "trade" ? "rdp-nav-active rounded-full p-[3px]" : ""
+            )}
             strokeWidth={tab === "trade" ? 2.2 : 1.8}
           />
         </button>

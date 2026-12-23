@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Poppins } from "next/font/google";
 import "./globals.css";
 import { ServiceWorkerRegister } from "@/components/redotpay/ServiceWorkerRegister";
 
-const jakarta = Plus_Jakarta_Sans({
-  variable: "--font-jakarta",
+/* Poppins — the rounded geometric sans the official RedotPay app uses. */
+const poppins = Poppins({
+  variable: "--font-poppins",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800"],
 });
@@ -50,7 +51,7 @@ export default function RootLayout({
         <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
       </head>
       <body
-        className={`${jakarta.variable} antialiased bg-black text-white`}
+        className={`${poppins.variable} antialiased bg-black text-white`}
         style={{ backgroundColor: "#000" }}
       >
         {children}

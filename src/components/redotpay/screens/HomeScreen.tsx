@@ -209,7 +209,16 @@ export function HomeScreen() {
 
       {/* ---------- Send (swap widget) ---------- */}
       <section>
-        <h2 className="rdp-h2">Send</h2>
+        <div className="flex items-center justify-between">
+          <h2 className="rdp-h2">Send</h2>
+          <button
+            onClick={() => openScreen("send")}
+            className="flex items-center text-[#8E8E93] active:opacity-70"
+            aria-label="All send options"
+          >
+            <ChevronRight className="h-5 w-5" strokeWidth={2} />
+          </button>
+        </div>
         <div className="mt-3 rdp-card p-4">
           <SwapWidget />
         </div>
