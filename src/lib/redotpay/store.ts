@@ -12,6 +12,8 @@ interface RdpState {
   /** true until the first /api/data fetch resolves. */
   loading: boolean;
   data: BootstrapPayload | null;
+  /** Passcode lock: false until the correct passcode is entered. */
+  unlocked: boolean;
   /** Active bottom-nav tab. */
   tab: TabId;
   /** Stacked screen rendered over the tab (null = none). */
@@ -33,6 +35,8 @@ interface RdpState {
   closeScreen: () => void;
   toggleHideBalance: () => void;
   setCardRevealed: (v: boolean) => void;
+  /** Correct passcode entered — unlocks the app for this session. */
+  unlock: () => void;
   showToast: (msg: string, tone?: "info" | "success" | "error") => void;
   clearToast: () => void;
 }
@@ -42,6 +46,7 @@ let toastTimer: ReturnType<typeof setTimeout> | null = null;
 export const useRdp = create<RdpState>((set, get) => ({
   loading: true,
   data: null,
+  unlocked: false,
   tab: "home",
   screen: null,
   activeTx: null,
@@ -80,6 +85,14 @@ export const useRdp = create<RdpState>((set, get) => ({
   closeScreen: () => set({ screen: null, activeTx: null }),
   toggleHideBalance: () => set({ hideBalance: !get().hideBalance }),
   setCardRevealed: (v) => set({ cardRevealed: v }),
+  unlock: () => {
+    try {
+      sessionStorage.setItem("rdp-unlocked", "1");
+    } catch {
+      /* private mode — lock simply resets on reload */
+    }
+    set({ unlocked: true });
+  },
 
   showToast: (msg, tone = "info") => {
     if (toastTimer) clearTimeout(toastTimer);

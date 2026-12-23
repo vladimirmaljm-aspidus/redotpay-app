@@ -55,13 +55,17 @@ export function DepositDetailScreen() {
           </p>
         </section>
 
-        {/* ---------- Segmented toggle ---------- */}
-        <div className="flex gap-1 rounded-full bg-[var(--rdp-surface)] p-1 my-4">
+        {/* ---------- Status / Details — two separate pill buttons,
+             filled black (light) / white (dark) when active, like the
+             original app — NOT a joined segmented control ---------- */}
+        <div className="my-4 flex gap-2.5">
           <button
             onClick={() => setTab("status")}
             className={cn(
-              "h-10 flex-1 rounded-full text-[14px] font-semibold transition-colors",
-              tab === "status" ? "rdp-chip-active" : "text-[var(--rdp-text-2)]"
+              "h-10 flex-1 rounded-full text-[14px] font-semibold transition-colors active:opacity-80",
+              tab === "status"
+                ? "rdp-chip-active"
+                : "bg-[var(--rdp-surface)] text-[var(--rdp-text-2)]"
             )}
           >
             Status
@@ -69,8 +73,10 @@ export function DepositDetailScreen() {
           <button
             onClick={() => setTab("details")}
             className={cn(
-              "h-10 flex-1 rounded-full text-[14px] font-semibold transition-colors",
-              tab === "details" ? "rdp-chip-active" : "text-[var(--rdp-text-2)]"
+              "h-10 flex-1 rounded-full text-[14px] font-semibold transition-colors active:opacity-80",
+              tab === "details"
+                ? "rdp-chip-active"
+                : "bg-[var(--rdp-surface)] text-[var(--rdp-text-2)]"
             )}
           >
             Details
@@ -99,8 +105,17 @@ export function DepositDetailScreen() {
                         <Check className="h-[14px] w-[14px] text-white" strokeWidth={3} />
                       )}
                     </span>
+                    {/* Connector between the check circles — dashed
+                        gray line like the original (not a solid bar) */}
                     {!last && (
-                      <span className="w-[2px] flex-1 bg-[var(--rdp-surface)]" />
+                      <span
+                        aria-hidden
+                        className="my-1.5 w-[2px] flex-1"
+                        style={{
+                          backgroundImage:
+                            "repeating-linear-gradient(to bottom, var(--rdp-text-3) 0px, var(--rdp-text-3) 5px, transparent 5px, transparent 11px)",
+                        }}
+                      />
                     )}
                   </div>
                   <div className={cn("flex-1", !last && "pb-6")}>

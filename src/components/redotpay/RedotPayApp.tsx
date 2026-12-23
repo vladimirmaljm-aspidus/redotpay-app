@@ -11,6 +11,7 @@ import { DepositDetailScreen } from "./screens/DepositDetailScreen";
 import { NotificationsScreen } from "./screens/NotificationsScreen";
 import { UnderReviewScreen } from "./screens/UnderReviewScreen";
 import { ProfileScreen } from "./screens/ProfileScreen";
+import { PasscodeScreen } from "./screens/PasscodeScreen";
 import { PullToRefresh } from "./ui/PullToRefresh";
 import {
   SendScreen,
@@ -35,12 +36,26 @@ export function RedotPayApp() {
   const screen = useRdp((s) => s.screen);
   const toast = useRdp((s) => s.toast);
   const clearToast = useRdp((s) => s.clearToast);
+  const unlocked = useRdp((s) => s.unlocked);
   const [splash, setSplash] = useState(true);
 
   // Fetch data on mount.
   useEffect(() => {
     bootstrap();
   }, [bootstrap]);
+
+  // Stay unlocked across reloads within the same browser session
+  // (the lock re-arms when the PWA/tab is fully closed, like the
+  // original app's biometric re-lock).
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem("rdp-unlocked") === "1") {
+        useRdp.setState({ unlocked: true });
+      }
+    } catch {
+      /* storage unavailable — always ask for the passcode */
+    }
+  }, []);
 
   // Splash for ~1.4s on first load.
   useEffect(() => {
@@ -87,6 +102,9 @@ export function RedotPayApp() {
 
         {/* Splash */}
         {splash && <Splash />}
+
+        {/* Passcode lock — shown after the splash until unlocked */}
+        {!splash && !unlocked && <PasscodeScreen />}
 
         {/* Toast */}
         {toast && (
