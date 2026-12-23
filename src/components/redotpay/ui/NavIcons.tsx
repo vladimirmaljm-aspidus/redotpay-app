@@ -3,11 +3,8 @@
 import { useId } from "react";
 
 /* ============================================================
-   RedotPay navigation icons — hand-drawn to match the official
-   app 1:1: solid FILLED glyphs (not outline), matching the
-   App Store screenshots (filled house with door notch, filled
-   card with stripe, filled people, filled coin with $, filled
-   QR with three corner squares).
+   RedotPay navigation icons — redrawn 1:1 from 5× zooms of the
+   real app: filled glyphs with knocked-out details.
    ============================================================ */
 
 /** Filled house with a door cut-out — the official Home glyph. */
@@ -20,56 +17,96 @@ export function IconHomeFilled({ className }: { className?: string }) {
   );
 }
 
-/** Filled credit card with a horizontal stripe — the official Card glyph. */
+/** Filled bank card — thin top band, taller lower body with a
+ * chip pill (two stacked slabs like the real app glyph). */
 export function IconCardFilled({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" className={className} aria-hidden="true" fill="currentColor">
-      <path d="M5.25 4h13.5a3 3 0 0 1 3 3v1.3a.45.45 0 0 1-.45.45H2.7a.45.45 0 0 1-.45-.45V7a3 3 0 0 1 3-3Z" />
-      <path d="M2.25 10.55h19.5V17a3 3 0 0 1-3 3H5.25a3 3 0 0 1-3-3v-6.45Z" />
-      <path d="M5.4 13.1h3.3a.6.6 0 0 1 .6.6v.9a.6.6 0 0 1-.6.6H5.4a.6.6 0 0 1-.6-.6v-.9a.6.6 0 0 1 .6-.6Z" opacity="0.5" />
+      {/* top band — thin, wide */}
+      <rect x="2.4" y="4.2" width="19.2" height="4.4" rx="2.2" />
+      {/* lower body — taller */}
+      <rect x="2.4" y="11.4" width="19.2" height="8.4" rx="2.6" />
+      {/* chip pill on lower body, left */}
+      <path
+        d="M4.9 14.2h3.4a1.1 1.1 0 0 1 1.1 1.1v2.5a1.1 1.1 0 0 1-1.1 1.1H4.9a1.1 1.1 0 0 1-1.1-1.1v-2.5a1.1 1.1 0 0 1 1.1-1.1Z"
+        opacity="0.5"
+      />
     </svg>
   );
 }
 
-/** Filled two-people silhouette — the official Recipients glyph. */
+/** Two-person silhouette — front figure filled, back figure peeking
+ * behind with a knocked-out separation — official Recipients glyph. */
 export function IconRecipientsFilled({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
       {/* back person */}
       <g fill="currentColor">
-        <circle cx="16.4" cy="7" r="2.9" />
-        <path d="M16.4 11c-2.6 0-4.85 1.62-4.85 3.78v1.06c0 .6.5 1.1 1.1 1.1h7.5c.6 0 1.1-.5 1.1-1.1v-1.06C21.25 12.62 19 11 16.4 11Z" />
+        <circle cx="16.6" cy="7.2" r="2.8" />
+        <path d="M16.6 11c-2.5 0-4.7 1.55-4.7 3.6v1c0 .58.47 1.05 1.05 1.05h7.3c.58 0 1.05-.47 1.05-1.05v-1c0-2.05-2.2-3.6-4.7-3.6Z" />
       </g>
-      {/* front person, separated by a rim in the bar color */}
+      {/* front person, rim separated */}
       <g
         fill="currentColor"
         stroke="var(--rdp-nav-bg, #fff)"
-        strokeWidth="1.5"
+        strokeWidth="1.6"
         strokeLinejoin="round"
       >
-        <circle cx="9.2" cy="8.7" r="3.9" />
-        <path d="M9.2 13.75c-3.7 0-6.7 2.24-6.7 5.05v1.3c0 .66.54 1.2 1.2 1.2h11c.66 0 1.2-.54 1.2-1.2v-1.3c0-2.8-3-5.05-6.7-5.05Z" />
+        <circle cx="9.1" cy="8.6" r="4" />
+        <path d="M9.1 13.7c-3.65 0-6.6 2.16-6.6 4.87v1.28c0 .64.52 1.15 1.15 1.15h10.9c.63 0 1.15-.51 1.15-1.15v-1.28c0-2.7-2.95-4.87-6.6-4.87Z" />
       </g>
     </svg>
   );
 }
 
-/** Filled coin with a $ — the official Assets glyph. */
+/** Solid coin with a $ knocked out and a pronounced crescent bite
+ * at the top right (rim sliver) — official Assets glyph. */
 export function IconAssetsFilled({ className }: { className?: string }) {
+  const maskId = `assets-mask-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   return (
     <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
-      <circle cx="12" cy="12" r="9.4" fill="currentColor" />
-      <text
-        x="12"
-        y="12.8"
-        textAnchor="middle"
-        dominantBaseline="central"
-        fontSize="12.5"
-        fontWeight="700"
-        fill="var(--rdp-nav-bg, #fff)"
-      >
-        $
-      </text>
+      <mask id={maskId}>
+        <rect width="24" height="24" fill="white" />
+        {/* $ knocked out */}
+        <text
+          x="12"
+          y="16.4"
+          textAnchor="middle"
+          fontSize="12.5"
+          fontWeight="800"
+          fontFamily="system-ui, sans-serif"
+          fill="black"
+        >
+          $
+        </text>
+        {/* crescent bite carved from the top right rim */}
+        <circle cx="19.4" cy="4.4" r="4.4" fill="black" />
+      </mask>
+      {/* main disc with bite + $ knockout */}
+      <circle cx="12" cy="12" r="9.4" fill="currentColor" mask={`url(#${maskId})`} />
+      {/* detached rim sliver following the bite */}
+      <path
+        d="M14.7 2.36a9.4 9.4 0 0 1 6.9 6.86l-2.1.66a7.3 7.3 0 0 0-5.3-5.2l.5-2.32Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
+/** Trade glyph — white rounded square tile with a black zigzag
+ * trend line inside, matching the official Trade button icon. */
+export function IconTradeFilled({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <rect x="3" y="3" width="18" height="18" rx="5.4" fill="currentColor" />
+      <path
+        d="M6.6 15.4l3.2-3.7 2.5 2 2.9-3.9 2.2 1.7"
+        fill="none"
+        stroke="var(--rdp-nav-bg, #141414)"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }

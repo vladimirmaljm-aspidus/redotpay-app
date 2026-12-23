@@ -127,6 +127,7 @@ async function loadFromSupabase(): Promise<BootstrapPayload | null> {
 
   return {
     profile: {
+      ...DATA.profile,
       name: profiles[0].name,
       avatar: profiles[0].avatar,
       totalValue: profiles[0].total_value,

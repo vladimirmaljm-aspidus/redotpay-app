@@ -6,16 +6,17 @@ import {
   Eye,
   EyeOff,
   ArrowRight,
+  ArrowDown,
   MoreHorizontal,
   ChevronRight,
   ChevronDown,
-  ArrowDownUp,
 } from "lucide-react";
 import { useRdp } from "@/lib/redotpay/store";
 import { fmtBalance, fmtAmount, fmtShortTime } from "@/lib/redotpay/format";
 import { AvatarLion, AvatarBear, UsdtBadge, AedBadge, statusColor } from "../brand";
 import { TxIcon } from "../ui/TxIcon";
 import { IconQrFilled, IconScanFrame } from "../ui/NavIcons";
+import { Gift } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Transaction } from "@/lib/redotpay/types";
 
@@ -35,7 +36,7 @@ export function HomeScreen() {
       <header className="flex items-center justify-between">
         <button
           aria-label="Profile"
-          onClick={() => showToast("Profile")}
+          onClick={() => openScreen("profile")}
           className="active:opacity-70"
         >
           <AvatarLion size={44} />
@@ -43,17 +44,17 @@ export function HomeScreen() {
         <div className="flex items-center gap-2.5">
           <button
             onClick={() => showToast("Invite friends, earn rewards")}
-            className="rdp-chip-float flex h-9 items-center gap-1.5 px-3.5 active:opacity-70"
+            className="rdp-chip flex h-9 items-center gap-1.5 px-3.5 active:opacity-70"
           >
             <span className="text-[13px] font-semibold text-[var(--rdp-text)]">
               Invite
             </span>
-            <GoldCoin className="h-[17px] w-[17px]" />
+            <Gift className="h-[17px] w-[17px] text-[var(--rdp-text)]" strokeWidth={2} />
           </button>
           <button
             aria-label="Notifications"
             onClick={() => openScreen("notifications")}
-            className="rdp-chip-float flex h-9 w-9 items-center justify-center active:opacity-70"
+            className="rdp-circle flex h-9 w-9 items-center justify-center active:opacity-70"
           >
             <Bell className="h-[18px] w-[18px] text-[var(--rdp-text)]" strokeWidth={1.8} />
           </button>
@@ -82,15 +83,15 @@ export function HomeScreen() {
             <span className="text-[52px] font-bold leading-none tracking-tight text-[var(--rdp-text)]">
               {hideBalance ? "••••••" : fmtBalance(profile.totalValue)}
             </span>
-            <span className="flex items-center gap-0.5 text-[19px] font-semibold text-[var(--rdp-text-2)]">
+            <span className="flex items-center gap-0.5 text-[19px] font-semibold text-[var(--rdp-text)]">
               {profile.currency}
-              <ChevronDown className="h-4 w-4" strokeWidth={2} />
+              <ChevronDown className="h-4 w-4 text-[var(--rdp-text)]" strokeWidth={2.2} />
             </span>
           </button>
         </div>
         <button
           onClick={() => openScreen("deposit")}
-          className="rdp-btn-primary mb-1.5 flex h-[42px] shrink-0 items-center px-6 text-[15px] active:opacity-85"
+          className="rdp-btn-deposit mb-1.5 flex h-[42px] shrink-0 items-center px-6 text-[15px]"
         >
           Deposit
         </button>
@@ -126,30 +127,25 @@ export function HomeScreen() {
       <section>
         <div className="rdp-scroll-x hide-scrollbar -mx-4 gap-3 px-4">
           {/* Card 1 — $20 ticket */}
-          <div className="rdp-promo-gradient relative flex h-[150px] w-full shrink-0 items-center justify-between overflow-hidden rounded-3xl pl-5 pr-4">
-            <div className="z-10 max-w-[58%]">
-              <p className="whitespace-nowrap text-[14px] font-medium text-white/85">
+          <div className="rdp-promo-gradient relative flex h-[104px] w-full shrink-0 items-center justify-between overflow-hidden rounded-3xl pl-5 pr-4">
+            <div className="z-10">
+              <p className="whitespace-nowrap text-[10.5px] font-medium text-white/85">
                 Send crypto, receive cash
               </p>
-              <p className="mt-1 whitespace-nowrap text-[19px] font-bold leading-snug text-white">
+              <p className="mt-[3px] whitespace-nowrap text-[13.5px] font-semibold leading-snug text-white">
                 0 fees on your first transfer
               </p>
             </div>
-            {/* $20 ticket illustration */}
-            <img
-              src="/brand/ticket-20.png"
-              alt="$20 ticket"
-              className="relative z-10 h-[110px] w-auto -rotate-6 select-none drop-shadow-[0_8px_16px_rgba(0,0,0,0.45)]"
-              draggable={false}
-            />
+            {/* $20 ticket illustration (1:1 with the real app) */}
+            <Ticket20 className="relative z-10 mr-1 h-[46px] w-auto shrink-0" />
           </div>
         </div>
         {/* Dots */}
-        <div className="mt-3 flex justify-center gap-1.5">
-          <span className="h-1.5 w-4 rounded-full bg-[var(--rdp-text)]" />
-          <span className="h-1.5 w-1.5 rounded-full bg-[var(--rdp-text-3)]" />
-          <span className="h-1.5 w-1.5 rounded-full bg-[var(--rdp-text-3)]" />
-          <span className="h-1.5 w-1.5 rounded-full bg-[var(--rdp-text-3)]" />
+        <div className="mt-[11px] flex justify-center items-center gap-[7px]">
+          <span className="h-[3px] w-[10px] rounded-full bg-white/85" />
+          <span className="h-[3px] w-[3px] rounded-full bg-white/30" />
+          <span className="h-[3px] w-[3px] rounded-full bg-white/30" />
+          <span className="h-[3px] w-[3px] rounded-full bg-white/30" />
         </div>
       </section>
 
@@ -282,7 +278,7 @@ function HomeTxRow({ tx }: { tx: Transaction }) {
   );
 }
 
-/* ---------- Swap widget (USDT → AED) ---------- */
+/* ---------- Swap widget (USDT → AED) — matches the real app ---------- */
 export function SwapWidget() {
   const data = useRdp((s) => s.data);
   const showToast = useRdp((s) => s.showToast);
@@ -291,15 +287,16 @@ export function SwapWidget() {
   if (!data) return null;
   const { rates } = data;
   const num = parseFloat(notional.replace(/,/g, "")) || 0;
+  // Truncate (not round) — matches the real app's 366,208.84 display.
   const receive = Math.max(
     0,
-    Math.round((num - rates.swapFeeUsdt) * rates.usdtAed * 100) / 100
+    Math.floor((num - rates.swapFeeUsdt) * rates.usdtAed * 100) / 100
   );
 
   return (
     <div className="flex flex-col gap-3">
-      {/* Sell row: USDT */}
-      <div className="flex items-center justify-between rounded-2xl bg-[var(--rdp-surface-2)] px-4 py-3.5">
+      {/* Sell row: USDT (inset, darker than card) */}
+      <div className="flex items-center justify-between rounded-2xl bg-[var(--rdp-widget-inset)] px-4 py-3.5">
         <button
           className="flex items-center gap-2.5 active:opacity-70"
           onClick={() => showToast("Select token")}
@@ -310,29 +307,33 @@ export function SwapWidget() {
           <ChevronDown className="h-4 w-4 text-[var(--rdp-text-2)]" strokeWidth={2} />
         </button>
         <input
-          value={notional}
+          value={
+            num > 0
+              ? num.toLocaleString("en-US", { maximumFractionDigits: 2 })
+              : notional
+          }
           onChange={(e) => setNotional(e.target.value.replace(/[^0-9.]/g, ""))}
           inputMode="decimal"
           placeholder="0"
           aria-label="Amount to send"
-          className="w-[45%] bg-transparent text-right text-[18px] font-semibold text-[var(--rdp-text)] outline-none placeholder:text-[var(--rdp-text-3)]"
+          className="w-[45%] bg-transparent text-right text-[18px] font-semibold text-[var(--rdp-text-2)] outline-none placeholder:text-[var(--rdp-text-3)]"
         />
       </div>
 
-      {/* Swap divider */}
+      {/* Swap divider — single down arrow */}
       <div className="relative flex justify-center">
         <div className="absolute inset-x-0 top-1/2 h-px bg-[var(--rdp-divider)]" />
         <button
           aria-label="Swap direction"
           onClick={() => showToast("Direction swapped")}
-          className="relative z-10 flex h-10 w-10 items-center justify-center rounded-full border-4 border-[var(--rdp-surface)] bg-[var(--rdp-surface-2)] active:opacity-70"
+          className="relative z-10 flex h-10 w-10 items-center justify-center rounded-full border-4 border-[var(--rdp-surface)] bg-[var(--rdp-widget-inset)] active:opacity-70"
         >
-          <ArrowDownUp className="h-4 w-4 text-[var(--rdp-text)]" strokeWidth={2} />
+          <ArrowDown className="h-[18px] w-[18px] text-[var(--rdp-text)]" strokeWidth={2.2} />
         </button>
       </div>
 
-      {/* Buy row: AED */}
-      <div className="flex items-center justify-between rounded-2xl bg-[var(--rdp-surface-2)] px-4 py-3.5">
+      {/* Buy row: AED (inset) */}
+      <div className="flex items-center justify-between rounded-2xl bg-[var(--rdp-widget-inset)] px-4 py-3.5">
         <button
           className="flex items-center gap-2.5 active:opacity-70"
           onClick={() => showToast("Select token")}
@@ -342,21 +343,26 @@ export function SwapWidget() {
           <span className="text-[16px] font-semibold text-[var(--rdp-text)]">AED</span>
           <ChevronDown className="h-4 w-4 text-[var(--rdp-text-2)]" strokeWidth={2} />
         </button>
-        <p className="text-right text-[18px] font-semibold text-[var(--rdp-text)]/45">
+        <p className="text-right text-[18px] font-semibold text-[var(--rdp-text-2)]">
           {receive.toLocaleString("en-US", { minimumFractionDigits: 2 })}
         </p>
       </div>
 
-      {/* Rate info */}
-      <div className="flex items-center justify-between rounded-2xl bg-[var(--rdp-surface-2)] px-4 py-3">
-        <div className="flex items-center gap-2">
-          <span className="text-[13px] font-medium text-[var(--rdp-text-2)]">
+      {/* Rate / fees — one inset card, two columns with divider */}
+      <div className="flex items-stretch rounded-2xl bg-[var(--rdp-widget-inset)] px-4 py-3">
+        <div className="flex-1">
+          <p className="text-[12px] text-[var(--rdp-text-2)]">Exchange rate</p>
+          <p className="mt-0.5 text-[13.5px] font-semibold text-[var(--rdp-text)]">
             1 USDT = {rates.usdtAed} AED
-          </span>
+          </p>
         </div>
-        <span className="text-[13px] font-medium text-[var(--rdp-text-2)]">
-          Includes fees: {rates.swapFeeUsdt} USDT
-        </span>
+        <span className="mx-4 w-px bg-[var(--rdp-divider)]" />
+        <div className="flex-1">
+          <p className="text-[12px] text-[var(--rdp-text-2)]">Includes fees</p>
+          <p className="mt-0.5 text-[13.5px] font-semibold text-[var(--rdp-text)]">
+            {rates.swapFeeUsdt} USDT
+          </p>
+        </div>
       </div>
 
       {/* CTA */}
@@ -405,26 +411,57 @@ function ActionCircle({
   );
 }
 
-/* ---------- Gold coin (Invite pill) ---------- */
-function GoldCoin({ className }: { className?: string }) {
+/* ---------- $20 ticket illustration (matches the real app banner) ---------- */
+function Ticket20({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
-      <circle cx="12" cy="12" r="10" fill="#F5B31A" />
-      <path
-        d="M12 5.8a6.2 6.2 0 1 0 0 12.4 6.2 6.2 0 0 0 0-12.4Zm0 1.8a4.4 4.4 0 1 1 0 8.8 4.4 4.4 0 0 1 0-8.8Z"
-        fill="#FFD35C"
-      />
-      <text
-        x="12"
-        y="12.8"
-        textAnchor="middle"
-        dominantBaseline="central"
-        fontSize="11.5"
-        fontWeight="800"
-        fill="#FFFFFF"
-      >
-        $
-      </text>
+    <svg viewBox="0 0 180 120" className={className} aria-hidden="true">
+      <defs>
+        <linearGradient id="tk-body" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#F0436F" />
+          <stop offset="55%" stopColor="#E84855" />
+          <stop offset="100%" stopColor="#F9736B" />
+        </linearGradient>
+        <clipPath id="tk-clip">
+          {/* ticket with notches on top & bottom at the perforation */}
+          <path d="M38 14 h96 a12 12 0 0 1 12 12 v28 a9 9 0 0 0 0 18 v22 a12 12 0 0 1 -12 12 h-96 a12 12 0 0 1 -12 -12 v-22 a9 9 0 0 0 0 -18 v-28 a12 12 0 0 1 12 -12 z" />
+        </clipPath>
+      </defs>
+      {/* paper plane peeking behind bottom-right */}
+      <g transform="rotate(26 132 96)">
+        <path d="M112 84 L156 70 L130 108 Z" fill="#C9CDD6" />
+        <path d="M130 108 L137 89 L156 70 Z" fill="#8F95A3" />
+      </g>
+      {/* ticket body — tilts up to the right like the original */}
+      <g transform="rotate(5 90 60)" clipPath="url(#tk-clip)">
+        <rect x="20" y="8" width="136" height="104" fill="url(#tk-body)" />
+        {/* perforation */}
+        <line
+          x1="108"
+          y1="12"
+          x2="108"
+          y2="108"
+          stroke="#FFFFFF"
+          strokeWidth="2.6"
+          strokeDasharray="5.5 5.5"
+          opacity="0.95"
+        />
+        {/* subtle sheen */}
+        <path d="M20 8 L74 8 L40 112 L20 112 Z" fill="#FFFFFF" opacity="0.10" />
+      </g>
+      {/* $20 in gold — together on the stub */}
+      <g transform="rotate(5 74 60)">
+        <text
+          x="74"
+          y="72"
+          textAnchor="middle"
+          fontSize="33"
+          fontWeight="800"
+          fill="#FFD35C"
+          letterSpacing="0.5"
+        >
+          $20
+        </text>
+      </g>
     </svg>
   );
 }

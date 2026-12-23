@@ -10,6 +10,7 @@ import { TxDetailScreen } from "./screens/TxDetailScreen";
 import { DepositDetailScreen } from "./screens/DepositDetailScreen";
 import { NotificationsScreen } from "./screens/NotificationsScreen";
 import { UnderReviewScreen } from "./screens/UnderReviewScreen";
+import { ProfileScreen } from "./screens/ProfileScreen";
 import {
   SendScreen,
   ReceiveScreen,
@@ -75,6 +76,7 @@ export function RedotPayApp() {
             {screen === "scan" && <ScanScreen />}
             {screen === "more" && <MoreScreen />}
             {screen === "deposit" && <DepositScreen />}
+            {screen === "profile" && <ProfileScreen />}
           </div>
         )}
 

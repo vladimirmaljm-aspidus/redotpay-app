@@ -11,10 +11,15 @@ import type { BootstrapPayload } from "./types";
 export const DATA: BootstrapPayload = {
   profile: {
     name: "Vladimir Maljm",
-    avatar: "/brand/avatar-lion.png",
+    avatar: "/brand/avatar-lion-real.png",
     totalValue: 336.51,
     currency: "AED",
     hideBalance: false,
+    email: "vma***@gmail.com",
+    uid: "1270326394",
+    points: 84.45,
+    kyc: ["Approved", "Basic"],
+    appVersion: "V4.0.2",
   },
 
   card: {
@@ -159,7 +164,7 @@ export const DATA: BootstrapPayload = {
       id: "tx-future-link",
       kind: "card",
       merchant: "FUTURE LINK LLC",
-      icon: "building",
+      icon: "taxi",
       cardLast4: "7867",
       timestamp: "2026-12-20T01:44:13",
       amount: -30.0,
@@ -173,7 +178,7 @@ export const DATA: BootstrapPayload = {
     {
       id: "rcp-deki",
       name: "deki",
-      avatar: "/brand/avatar-bear.png",
+      avatar: "/brand/avatar-bear-real.png",
     },
   ],
 

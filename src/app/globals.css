@@ -58,10 +58,14 @@
   --rdp-chip-active-fg: #ffffff;
   --rdp-orange: #f29900;
   --rdp-green: #1e9e6a;         /* darker green for white bg */
-  --rdp-card: #7085cb;
+  --rdp-card: #7b85d6;
   --rdp-usdt: #26a17b;
   --rdp-shadow-nav: 0 6px 24px rgba(0, 0, 0, 0.10), 0 1px 4px rgba(0, 0, 0, 0.06);
   --rdp-shadow-float: 0 8px 28px rgba(0, 0, 0, 0.14);
+  --rdp-scan-red: #c60020;       /* Scan circle (real app, slightly deep red) */
+  --rdp-btn-deposit-bg: #0a0a0a; /* Deposit pill next to balance */
+  --rdp-btn-deposit-fg: #ffffff;
+  --rdp-widget-inset: #f2f2f4;   /* send-widget inset rows */
 }
 
 /* ============================================================
@@ -69,8 +73,8 @@
    ============================================================ */
 .dark {
   --rdp-bg: #000000;            /* pure black canvas */
-  --rdp-surface: #1c1c1e;       /* dark gray circles, buttons, tiles */
-  --rdp-surface-2: #2a2a2c;     /* elevated surface */
+  --rdp-surface: #232324;       /* action circles (sampled from real app) */
+  --rdp-surface-2: #1c1c1e;     /* cards / inset tiles */
   --rdp-red: #eb0028;
   --rdp-red-dark: #c60020;
   --rdp-text: #ffffff;
@@ -78,9 +82,9 @@
   --rdp-text-3: #48484a;
   --rdp-border: rgba(255, 255, 255, 0.07);
   --rdp-divider: rgba(255, 255, 255, 0.07);
-  --rdp-nav-bg: #1c1c1e;         /* solid dark bar (no bleed-through) */
-  --rdp-nav-border: rgba(255, 255, 255, 0.06);
-  --rdp-nav-active: rgba(235, 0, 40, 0.18); /* soft red circle */
+  --rdp-nav-bg: rgba(20, 20, 21, 0.82); /* frosted dark glass (real app) */
+  --rdp-nav-border: rgba(255, 255, 255, 0.08);
+  --rdp-nav-active: #191a1a;     /* neutral gray active pill (real app) */
   --rdp-header-bg: rgba(0, 0, 0, 0.8);
   --rdp-float-bg: #1c1c1e;
   --rdp-shadow-chip: 0 0 0 1px rgba(255, 255, 255, 0.06);
@@ -91,10 +95,14 @@
   --rdp-chip-active-fg: #000000;
   --rdp-orange: #f29900;
   --rdp-green: #34c759;
-  --rdp-card: #7085cb;
+  --rdp-card: #7b85d6;
   --rdp-usdt: #26a17b;
   --rdp-shadow-nav: 0 6px 24px rgba(0, 0, 0, 0.55), 0 1px 4px rgba(0, 0, 0, 0.4);
   --rdp-shadow-float: 0 8px 28px rgba(0, 0, 0, 0.55);
+  --rdp-scan-red: #c60020;       /* Scan circle (sampled from real app) */
+  --rdp-btn-deposit-bg: #19191a; /* Deposit pill next to balance (real app) */
+  --rdp-btn-deposit-fg: #ffffff;
+  --rdp-widget-inset: #0d0d0d;   /* send-widget inset rows (real app) */
 }
 
 /* NOTE: must live OUTSIDE @layer base — Tailwind v4 does not emit
@@ -177,11 +185,22 @@ body {
 
 /* Signature red circle button (Scan) — solid brand red */
 .rdp-btn-red {
-  background: #eb0028;
+  background: var(--rdp-scan-red);
   border-radius: 9999px;
 }
 .rdp-btn-red:active {
-  background: #c60020;
+  background: #a3001b;
+}
+
+/* Deposit pill next to the balance (secondary, adapts per theme) */
+.rdp-btn-deposit {
+  background: var(--rdp-btn-deposit-bg);
+  color: var(--rdp-btn-deposit-fg);
+  border-radius: 9999px;
+  font-weight: 600;
+}
+.rdp-btn-deposit:active {
+  opacity: 0.8;
 }
 
 /* Floating bottom navigation bar — wide white rounded bar

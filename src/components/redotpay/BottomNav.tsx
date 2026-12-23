@@ -8,6 +8,7 @@ import {
   IconCardFilled,
   IconRecipientsFilled,
   IconAssetsFilled,
+  IconTradeFilled,
 } from "./ui/NavIcons";
 
 const TABS: {
@@ -22,18 +23,20 @@ const TABS: {
 ];
 
 /**
- * Bottom navigation — wide floating rounded bar like the official
- * app: Home | Card | Recipients | Assets. Filled glyphs, active tab
- * highlighted with a soft pill + brand red.
+ * Bottom navigation — matches the real app 1:1: a wide frosted pill
+ * with Home | Card | Recipients | Assets, plus a DETACHED circular
+ * Trade button on the right (icon + label inside the circle).
+ * Active tab sits on a neutral gray pill with a brand-red glyph.
  */
 export function BottomNav() {
   const tab = useRdp((s) => s.tab);
   const setTab = useRdp((s) => s.setTab);
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+      {/* Main pill: 4 tabs */}
       <nav
-        className="rdp-navbar pointer-events-auto flex w-full max-w-[406px] items-stretch px-1.5 py-1.5"
+        className="rdp-navbar pointer-events-auto flex max-w-[78%] flex-1 items-stretch px-1.5 py-1.5"
         role="tablist"
         aria-label="Main navigation"
       >
@@ -71,6 +74,35 @@ export function BottomNav() {
           );
         })}
       </nav>
+
+      {/* Detached Trade circle */}
+      <button
+        role="tab"
+        aria-label="Trade"
+        aria-selected={tab === "trade"}
+        onClick={() => setTab("trade")}
+        className={cn(
+          "rdp-navbar pointer-events-auto flex h-[68px] w-[68px] shrink-0 flex-col items-center justify-center gap-[3px] rounded-full",
+          tab === "trade" && "rdp-nav-active"
+        )}
+      >
+        <IconTradeFilled
+          className={cn(
+            "h-[23px] w-[23px]",
+            tab === "trade" ? "text-[#EB0028]" : "text-[var(--rdp-text)]"
+          )}
+        />
+        <span
+          className={cn(
+            "text-[10.5px] leading-none",
+            tab === "trade"
+              ? "font-semibold text-[#EB0028]"
+              : "font-medium text-[var(--rdp-text-2)]"
+          )}
+        >
+          Trade
+        </span>
+      </button>
     </div>
   );
 }
