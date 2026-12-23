@@ -139,7 +139,7 @@ function SummaryRow({
   bold?: boolean;
 }) {
   return (
-    <div className="flex items-center justify-between border-b border-[var(--rdp-border)] py-3.5 last:border-b-0">
+    <div className="flex items-center justify-between border-b border-[var(--rdp-divider-solid)] py-3.5 last:border-b-0">
       <span className="text-[14px] text-[var(--rdp-text-2)]">{label}</span>
       <span
         className={cn(
@@ -156,7 +156,7 @@ function SummaryRow({
 
 function DetailRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-start justify-between gap-6 border-b border-[var(--rdp-border)] py-3.5 last:border-b-0">
+    <div className="flex items-start justify-between gap-6 border-b border-[var(--rdp-divider-solid)] py-3.5 last:border-b-0">
       <span className="shrink-0 text-[14px] text-[var(--rdp-text-2)]">{label}</span>
       <span className="break-all text-right text-[14px] font-medium text-[var(--rdp-text)]">
         {value}

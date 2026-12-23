@@ -27,7 +27,7 @@ export function ScreenHeader({
           aria-label="Back"
           className="flex h-10 w-10 items-center justify-center rounded-full active:bg-[var(--rdp-divider)]"
         >
-          <ArrowLeft className="h-6 w-6 text-[var(--rdp-text)]" strokeWidth={2} />
+          <ArrowLeft className="h-[22px] w-[22px] text-[var(--rdp-text)]" strokeWidth={2.5} />
         </button>
         {title && (
           <h1 className="pointer-events-none absolute inset-x-0 text-center text-[17px] font-semibold text-[var(--rdp-text)]">
@@ -40,7 +40,8 @@ export function ScreenHeader({
   );
 }
 
-/** Circular header action button (help / share / download / clear). */
+/** Circular header action button (export / clear). Filled dark
+ *  #1A1A1A circle like the original app's list screens. */
 export function HeaderAction({
   label,
   onClick,
@@ -54,7 +55,7 @@ export function HeaderAction({
     <button
       onClick={onClick}
       aria-label={label}
-      className="rdp-circle flex h-9 w-9 items-center justify-center active:opacity-70"
+      className="flex h-[33px] w-[33px] items-center justify-center rounded-full bg-[var(--rdp-tx-circle)] active:opacity-70"
     >
       {children}
     </button>

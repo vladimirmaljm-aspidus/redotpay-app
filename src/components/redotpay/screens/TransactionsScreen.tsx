@@ -13,6 +13,10 @@ import { cn } from "@/lib/utils";
 type TypeFilter = "All Types" | "Card" | "Deposit";
 type CurrencyFilter = "All currencies" | "AED" | "EUR";
 
+/* Pixel-matched to IMG_7048: 33px chips with #CACACA text on
+   #232324, 13.5px bold date headers, 42px #1A1A1A row icons,
+   14px semibold merchants, 11.5px gray sub-lines, 13.5px
+   semibold white amounts, orange/teal statuses. */
 export function TransactionsScreen() {
   const data = useRdp((s) => s.data);
   const openScreen = useRdp((s) => s.openScreen);
@@ -53,8 +57,8 @@ export function TransactionsScreen() {
         }
       />
 
-      {/* Filter chips — fixed above the list */}
-      <div className="flex shrink-0 gap-2.5 px-4 pb-2 pt-3">
+      {/* Filter chips — 33px tall, #CACACA text (pixel-matched) */}
+      <div className="flex shrink-0 gap-[13px] px-4 pb-2 pt-3">
         <FilterChip
           label={typeFilter}
           onClick={() => {
@@ -89,7 +93,7 @@ export function TransactionsScreen() {
           )}
           {groups.map((g) => (
             <section key={g.day} className="mb-1">
-              <p className="pb-1 pt-4 text-[14.5px] font-bold text-[var(--rdp-text)]">
+              <p className="pb-[7px] pt-[22px] text-[13.5px] font-bold text-[var(--rdp-text)]">
                 {g.day}
               </p>
               {g.items.map((tx) => (
@@ -101,29 +105,33 @@ export function TransactionsScreen() {
                       tx
                     )
                   }
-                  className="flex w-full items-center gap-3 py-3 text-left active:opacity-70"
+                  className="flex w-full items-center gap-[14px] py-[13px] text-left active:opacity-70"
                 >
-                  <TxIcon icon={tx.icon} size={44} />
+                  <TxIcon icon={tx.icon} size={42} />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[15px] font-semibold text-[var(--rdp-text)]">
+                    <p className="truncate text-[14px] font-semibold text-[var(--rdp-text)]">
                       {tx.merchant}
                     </p>
                     {tx.cardLast4 && (
-                      <p className="mt-0.5 text-[12.5px] text-[var(--rdp-text-2)]">
-                        ·· {tx.cardLast4}
+                      <p className="mt-[5px] flex items-center gap-[5px] text-[11.5px] font-normal text-[var(--rdp-tx-sub)]">
+                        <span className="flex items-center gap-[3px]">
+                          <span className="h-[3px] w-[3px] rounded-full bg-current" />
+                          <span className="h-[3px] w-[3px] rounded-full bg-current" />
+                        </span>
+                        {tx.cardLast4}
                       </p>
                     )}
-                    <p className="mt-0.5 text-[12.5px] text-[var(--rdp-text-2)]">
+                    <p className="mt-[4px] text-[11.5px] font-normal text-[var(--rdp-tx-sub)]">
                       {fmtShortTime(tx.timestamp)}
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="text-[15px] font-semibold text-[var(--rdp-text)]">
+                    <p className="text-[13.5px] font-semibold text-[var(--rdp-text)]">
                       {fmtAmount(tx.amount)} {tx.currency}
                     </p>
                     <p
                       className={cn(
-                        "mt-0.5 text-[12px] font-medium",
+                        "mt-[4px] text-[12px] font-medium",
                         statusColor(tx.status)
                       )}
                     >
@@ -144,9 +152,9 @@ function FilterChip({ label, onClick }: { label: string; onClick: () => void }) 
   return (
     <button
       onClick={onClick}
-      className="rdp-chip flex h-9 shrink-0 items-center px-4 active:opacity-70"
+      className="flex h-[33px] shrink-0 items-center rounded-full bg-[var(--rdp-surface)] px-[17px] active:opacity-70"
     >
-      <span className="whitespace-nowrap text-[13px] font-medium text-[var(--rdp-text)]">
+      <span className="whitespace-nowrap text-[13px] font-normal text-[var(--rdp-seg-idle)]">
         {label}
       </span>
     </button>

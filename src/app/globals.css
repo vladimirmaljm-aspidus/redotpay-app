@@ -57,7 +57,19 @@
   --rdp-chip-active-bg: #0a0a0a;
   --rdp-chip-active-fg: #ffffff;
   --rdp-orange: #f29900;
-  --rdp-green: #1e9e6a;         /* darker green for white bg */
+  --rdp-green: #00a184;         /* teal for white bg */
+  /* --- pixel-sampled extras (real app, dark) --- */
+  --rdp-tx-circle: #f2f2f4;
+  --rdp-tx-sub: #8e8e93;
+  --rdp-text-soft: #6e6e73;
+  --rdp-divider-solid: #e5e5ea;
+  --rdp-timeline-line: #c2c2c8;
+  --rdp-seg-bg: #e9e9ee;
+  --rdp-seg-indicator: #ffffff;
+  --rdp-seg-fg: #0a0a0a;
+  --rdp-seg-idle: #6e6e73;
+  --rdp-header-circle: #f2f2f4;
+  --rdp-bell-bg: #e9e9ee;
   --rdp-card: #7b85d6;
   --rdp-usdt: #26a17b;
   --rdp-shadow-nav: 0 6px 24px rgba(0, 0, 0, 0.10), 0 1px 4px rgba(0, 0, 0, 0.06);
@@ -94,7 +106,18 @@
   --rdp-chip-active-bg: #f8f8fa;
   --rdp-chip-active-fg: #000000;
   --rdp-orange: #f29900;
-  --rdp-green: #34c759;
+  --rdp-green: #00be98;         /* teal — Cleared status + timeline checks */
+  --rdp-tx-circle: #1a1a1a;     /* transaction row icon circles */
+  --rdp-tx-sub: #7a818a;        /* '·· 7867' / date lines / nav labels */
+  --rdp-text-soft: #cacaca;     /* muted white (timeline desc, titles) */
+  --rdp-divider-solid: #262626; /* hero underline, hairlines */
+  --rdp-timeline-line: #565763; /* solid connector between steps */
+  --rdp-seg-bg: #232324;        /* segmented control container */
+  --rdp-seg-indicator: #ffffff; /* selected segment pill */
+  --rdp-seg-fg: #000000;        /* selected segment text */
+  --rdp-seg-idle: #cacaca;      /* unselected segment text */
+  --rdp-header-circle: #1a1a1a; /* small header circles (invite) */
+  --rdp-bell-bg: #141414;       /* bell circle (pixel-sampled) */
   --rdp-card: #7b85d6;
   --rdp-usdt: #26a17b;
   --rdp-shadow-nav: 0 6px 24px rgba(0, 0, 0, 0.55), 0 1px 4px rgba(0, 0, 0, 0.4);
@@ -238,12 +261,60 @@ body {
   background: var(--rdp-discover-bg);
 }
 
-/* Section title — semibold primary text */
+/* Section title — bold primary text (18px, weight 700 — pixel-matched) */
 .rdp-h2 {
-  font-size: 20px;
-  font-weight: 600;
+  font-size: 18px;
+  font-weight: 700;
   color: var(--rdp-text);
   letter-spacing: -0.01em;
+}
+
+/* Joined segmented control (Status / Details) — dark rounded container
+   with an inset sliding white pill, exactly like the original app. */
+.rdp-segment {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 37px;
+  background: var(--rdp-seg-bg);
+  border-radius: 12px;
+}
+.rdp-segment-indicator {
+  position: absolute;
+  top: 2.5px;
+  bottom: 2.5px;
+  left: 2.5px;
+  width: calc(50% - 3.75px);
+  background: var(--rdp-seg-indicator);
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.rdp-segment[data-active="right"] .rdp-segment-indicator {
+  transform: translateX(calc(100% + 2.5px));
+}
+.rdp-segment-btn {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  color: var(--rdp-seg-idle);
+  transition: color 0.18s ease;
+}
+.rdp-segment-btn[data-on="true"] {
+  color: var(--rdp-seg-fg);
+  font-weight: 600;
+}
+.rdp-segment-btn:active {
+  opacity: 0.75;
+}
+
+/* Solid timeline connector (not dashed) — pixel-matched #565763 */
+.rdp-timeline-line {
+  width: 2px;
+  background: var(--rdp-timeline-line);
 }
 
 /* Hide scrollbars but keep scroll */
@@ -371,9 +442,10 @@ body {
   );
 }
 
-/* PRO banner gradient (blue to red) */
+/* PRO banner gradient — pixel-sampled from the real app
+   (deep navy #1B2A4A → dark maroon #3A1B2E) */
 .rdp-pro-gradient {
-  background: linear-gradient(100deg, #1d2f6e 0%, #4a1e5a 55%, #8f1030 100%);
+  background: linear-gradient(100deg, #1b2a4a 0%, #2a2040 55%, #3a1b2e 100%);
 }
 
 /* Respect users who prefer reduced motion */

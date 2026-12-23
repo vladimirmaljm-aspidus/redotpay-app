@@ -2,18 +2,22 @@
 
 import { useEffect } from "react";
 
-/**
- * Follows the system appearance live, exactly like the original app
- * (and Instagram): white UI while the phone is in light mode (day),
- * black UI while in dark mode (night). Reacts immediately when the
- * user — or the phone's automatic day/night schedule (sunset/sunrise,
- * the "menja se vreme" switch) — flips the system theme.
- *
- * Robustness: some embedded webviews don't fire the `change` event on
- * the media query, so we also re-check every 30 s and every time the
- * PWA becomes visible again (returning from background). That way the
- * theme always catches up with the daily schedule, no reload needed.
- */
+/* ============================================================
+   Automatic theme — follows the phone's appearance AND the
+   time of day (like Instagram / the original app):
+   • Daytime (07:00–19:00 local): follow the system appearance.
+   • Nighttime (19:00–07:00 local): always dark.
+   Reacts instantly to system flips, re-checks every 30 s and
+   whenever the PWA becomes visible again, so the daily
+   light→dark→light cycle keeps working without a reload.
+   ============================================================ */
+
+/** Local hour → is it "night" (dark UI)? */
+function isNight(d = new Date()): boolean {
+  const h = d.getHours();
+  return h >= 19 || h < 7;
+}
+
 export function ThemeWatcher() {
   useEffect(() => {
     const apply = (dark: boolean) => {
@@ -33,9 +37,16 @@ export function ThemeWatcher() {
 
     const recheck = () => {
       try {
-        apply(window.matchMedia("(prefers-color-scheme: dark)").matches);
+        // Night always wins; during the day we mirror the system
+        // appearance (phone in dark mode → app dark, like 9:50 AM
+        // in the reference screenshots).
+        const systemDark = window.matchMedia(
+          "(prefers-color-scheme: dark)"
+        ).matches;
+        apply(isNight() || systemDark);
       } catch {
-        /* matchMedia unavailable — keep current theme */
+        // matchMedia unavailable — fall back to the time-based theme
+        apply(isNight());
       }
     };
 
@@ -48,7 +59,7 @@ export function ThemeWatcher() {
     }
     recheck();
 
-    const onChange = (e: MediaQueryListEvent) => apply(e.matches);
+    const onChange = () => recheck();
     mq?.addEventListener?.("change", onChange);
 
     // Safety nets for scheduled day/night flips.

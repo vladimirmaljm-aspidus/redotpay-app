@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { Mail, Trash2, ChevronDown } from "lucide-react";
 import { useRdp } from "@/lib/redotpay/store";
-import { ScreenHeader, HeaderAction } from "../ScreenHeader";
+import { ScreenHeader } from "../ScreenHeader";
 import { cn } from "@/lib/utils";
 import type { NotifCategory } from "@/lib/redotpay/types";
 
@@ -29,24 +29,28 @@ export function NotificationsScreen() {
       <ScreenHeader
         title="Notifications"
         actions={
-          <HeaderAction
-            label="Clear all"
+          <button
             onClick={() => showToast("Notifications cleared")}
+            aria-label="Clear all"
+            className="flex h-[30px] w-[30px] items-center justify-center rounded-full border-[1.5px] border-[var(--rdp-tx-sub)] active:opacity-70"
           >
-            <Trash2 className="h-[16px] w-[16px] text-[var(--rdp-text)]" strokeWidth={1.8} />
-          </HeaderAction>
+            <Trash2 className="h-[15px] w-[15px] text-[var(--rdp-text)]" strokeWidth={1.7} />
+          </button>
         }
       />
 
-      {/* Filter chips */}
-      <div className="flex gap-2.5 px-4 pb-2 pt-3">
+      {/* Filter pills — pixel-matched: 31px tall, selected #F1F3F6
+           with black text, unselected #2E2E31 with white text */}
+      <div className="flex gap-[13px] px-4 pb-2 pt-3">
         {(["All", "Transaction", "System"] as Filter[]).map((f) => (
           <button
             key={f}
             onClick={() => setFilter(f)}
             className={cn(
-              "h-9 rounded-full px-4 text-[13px] font-semibold transition-colors",
-              filter === f ? "rdp-chip-active" : "bg-[var(--rdp-surface)] text-[var(--rdp-text)]"
+              "flex h-[31px] shrink-0 items-center rounded-full px-[17px] text-[13px] transition-colors active:opacity-70",
+              filter === f
+                ? "bg-[var(--rdp-chip-active-bg)] font-semibold text-[var(--rdp-chip-active-fg)]"
+                : "bg-[var(--rdp-surface)] font-normal text-[var(--rdp-text)]"
             )}
           >
             {f}
@@ -54,7 +58,7 @@ export function NotificationsScreen() {
         ))}
       </div>
 
-      {/* List */}
+      {/* List — solid #232324 hairlines between rows (pixel-matched) */}
       <div className="flex-1 px-4 pb-32">
         {items.map((n) => {
           const open = expanded === n.id;
@@ -64,10 +68,10 @@ export function NotificationsScreen() {
           return (
             <div
               key={n.id}
-              className="flex gap-3 border-b border-[var(--rdp-border)] py-4"
+              className="flex gap-[14px] border-b border-[var(--rdp-divider-solid)] py-[15px]"
             >
-              <span className="rdp-circle flex h-[42px] w-[42px] shrink-0 items-center justify-center">
-                <Mail className="h-[18px] w-[18px] text-[var(--rdp-text)]" strokeWidth={1.7} />
+              <span className="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full bg-[var(--rdp-tx-circle)]">
+                <Mail className="h-[19px] w-[19px] text-[var(--rdp-text)]" strokeWidth={1.7} />
               </span>
               <div className="min-w-0 flex-1">
                 <p

@@ -1,16 +1,26 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, X } from "lucide-react";
+import { Check, Copy, X, Plus, CircleHelp, ArrowLeft } from "lucide-react";
 import { useRdp } from "@/lib/redotpay/store";
 import { fmtAmount } from "@/lib/redotpay/format";
 import { statusColor } from "../brand";
-import { ScreenHeader, HeaderAction } from "../ScreenHeader";
-import { CircleHelp } from "lucide-react";
 import { cn } from "@/lib/utils";
+
+/* ============================================================
+   Deposit details — pixel-matched to IMG_7049/7050/7051:
+   • '+' hero circle 41px on #19191A
+   • gray regular title, 30px bold amount, orange status
+   • one JOINED Status/Details segmented control (dark
+     container + inset sliding white pill — not two buttons)
+   • timeline: 20px teal #00BE98 checks, SOLID #565763
+     connector with gaps above/below each circle
+   • Details rows: no dividers, spacing only (like original)
+   ============================================================ */
 
 export function DepositDetailScreen() {
   const tx = useRdp((s) => s.activeTx);
+  const closeScreen = useRdp((s) => s.closeScreen);
   const showToast = useRdp((s) => s.showToast);
   const [tab, setTab] = useState<"status" | "details">("status");
 
@@ -31,97 +41,108 @@ export function DepositDetailScreen() {
 
   return (
     <div className="rdp-screen-in rdp-page flex min-h-full flex-col">
-      <ScreenHeader
-        title=""
-        actions={
-          <HeaderAction label="Help" onClick={() => showToast("Help center")}>
-            <CircleHelp className="h-[18px] w-[18px] text-[var(--rdp-text)]" strokeWidth={1.8} />
-          </HeaderAction>
-        }
-      />
+      {/* ---------- Top bar: back + help (outline circle) ---------- */}
+      <header className="safe-top sticky top-0 z-30 rdp-header">
+        <div className="flex h-[52px] items-center px-4">
+          <button
+            onClick={closeScreen}
+            aria-label="Back"
+            className="flex h-10 w-10 items-center justify-center rounded-full active:bg-[var(--rdp-divider)]"
+          >
+            <ArrowLeft
+              className="h-[22px] w-[22px] text-[var(--rdp-text)]"
+              strokeWidth={2.5}
+            />
+          </button>
+          <button
+            onClick={() => showToast("Help center")}
+            aria-label="Help"
+            className="ml-auto flex h-[30px] w-[30px] items-center justify-center rounded-full border-[1.5px] border-[var(--rdp-tx-sub)] active:opacity-70"
+          >
+            <CircleHelp
+              className="h-[19px] w-[19px] text-[var(--rdp-text)]"
+              strokeWidth={1.6}
+            />
+          </button>
+        </div>
+      </header>
 
       <div className="flex-1 px-4 pb-32">
         {/* ---------- Hero ---------- */}
-        <section className="flex flex-col items-center gap-2 border-b border-[var(--rdp-border)] pb-6 pt-4">
-          <span className="flex h-[64px] w-[64px] items-center justify-center rounded-full bg-[var(--rdp-surface)]">
-            <span className="text-[32px] font-light text-[var(--rdp-text)]">+</span>
+        <section className="flex flex-col items-center gap-2 border-b border-[var(--rdp-divider-solid)] pb-6 pt-3">
+          <span className="flex h-[41px] w-[41px] items-center justify-center rounded-full bg-[var(--rdp-surface-2)]">
+            <Plus className="h-[20px] w-[20px] text-[var(--rdp-text)]" strokeWidth={1.6} />
           </span>
-          <h1 className="text-[18px] font-semibold text-[var(--rdp-text)]">Deposit details</h1>
-          <p className="text-[32px] font-bold tracking-tight text-[var(--rdp-text)]">
+          <h1 className="text-[15px] font-normal text-[var(--rdp-text-soft)]">
+            Deposit details
+          </h1>
+          <p className="text-[30px] font-bold tracking-tight text-[var(--rdp-text)]">
             {fmtAmount(tx.amount)} {tx.currency}
           </p>
-          <p className={cn("text-[14px] font-medium", statusColor(displayStatus))}>
+          <p className={cn("text-[14px] font-normal", statusColor(displayStatus))}>
             {displayStatus}
           </p>
         </section>
 
-        {/* ---------- Status / Details — two separate pill buttons,
-             filled black (light) / white (dark) when active, like the
-             original app — NOT a joined segmented control ---------- */}
-        <div className="my-4 flex gap-2.5">
+        {/* ---------- Status / Details — ONE joined segmented control
+             (dark container, inset sliding white pill — 1:1) ---------- */}
+        <div className="my-4 rdp-segment" data-active={tab === "status" ? "left" : "right"} role="tablist">
+          <span className="rdp-segment-indicator" aria-hidden="true" />
           <button
+            role="tab"
+            aria-selected={tab === "status"}
+            className="rdp-segment-btn"
+            data-on={tab === "status"}
             onClick={() => setTab("status")}
-            className={cn(
-              "h-10 flex-1 rounded-full text-[14px] font-semibold transition-colors active:opacity-80",
-              tab === "status"
-                ? "rdp-chip-active"
-                : "bg-[var(--rdp-surface)] text-[var(--rdp-text-2)]"
-            )}
           >
             Status
           </button>
           <button
+            role="tab"
+            aria-selected={tab === "details"}
+            className="rdp-segment-btn"
+            data-on={tab === "details"}
             onClick={() => setTab("details")}
-            className={cn(
-              "h-10 flex-1 rounded-full text-[14px] font-semibold transition-colors active:opacity-80",
-              tab === "details"
-                ? "rdp-chip-active"
-                : "bg-[var(--rdp-surface)] text-[var(--rdp-text-2)]"
-            )}
           >
             Details
           </button>
         </div>
 
         {tab === "status" ? (
-          /* ---------- Timeline ---------- */
+          /* ---------- Timeline (solid connector, gaps at circles) ---------- */
           <section className="flex flex-col">
             {(tx.timeline ?? []).map((step, i) => {
               const last = i === (tx.timeline?.length ?? 0) - 1;
               // the final "Declined" step renders as a red X
               const declined = tx.status === "Declined" && last;
               return (
-                <div key={step.title} className="flex gap-3.5">
+                <div key={step.title} className="flex gap-[14px]">
                   <div className="flex flex-col items-center">
                     <span
                       className={cn(
-                        "flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full",
-                        declined ? "bg-[#EB0028]" : "bg-[#34C759]"
+                        "flex h-[20px] w-[20px] shrink-0 items-center justify-center rounded-full",
+                        declined ? "bg-[#EB0028]" : "bg-[var(--rdp-green)]"
                       )}
                     >
                       {declined ? (
-                        <X className="h-[14px] w-[14px] text-white" strokeWidth={3} />
+                        <X className="h-[11px] w-[11px] text-white" strokeWidth={3.5} />
                       ) : (
-                        <Check className="h-[14px] w-[14px] text-white" strokeWidth={3} />
+                        <Check className="h-[11px] w-[11px] text-white" strokeWidth={3.5} />
                       )}
                     </span>
-                    {/* Connector between the check circles — dashed
-                        gray line like the original (not a solid bar) */}
+                    {/* SOLID gray connector — starts 10px below the circle,
+                        ends 10px above the next one (pixel-measured) */}
                     {!last && (
                       <span
                         aria-hidden
-                        className="my-1.5 w-[2px] flex-1"
-                        style={{
-                          backgroundImage:
-                            "repeating-linear-gradient(to bottom, var(--rdp-text-3) 0px, var(--rdp-text-3) 5px, transparent 5px, transparent 11px)",
-                        }}
+                        className="rdp-timeline-line my-[10px] min-h-[16px] flex-1"
                       />
                     )}
                   </div>
-                  <div className={cn("flex-1", !last && "pb-6")}>
+                  <div className={cn("flex-1", !last && "pb-[40px]")}>
                     <p
                       className={cn(
-                        "text-[15.5px] font-semibold",
+                        "text-[16px] font-semibold",
                         declined
                           ? "text-[var(--rdp-red)]"
                           : "text-[var(--rdp-text)]"
@@ -129,8 +150,10 @@ export function DepositDetailScreen() {
                     >
                       {step.title}
                     </p>
-                    <p className="mt-0.5 text-[12.5px] text-[var(--rdp-text-2)]">{step.time}</p>
-                    <p className="mt-1.5 text-[13.5px] leading-relaxed text-[var(--rdp-text-2)]">
+                    <p className="mt-[6px] text-[13px] font-normal text-[var(--rdp-text-soft)]">
+                      {step.time}
+                    </p>
+                    <p className="mt-[7px] text-[13px] leading-[1.45] text-[var(--rdp-text-soft)]">
                       {step.desc}
                     </p>
                   </div>
@@ -139,13 +162,13 @@ export function DepositDetailScreen() {
             })}
           </section>
         ) : (
-          /* ---------- Details ---------- */
-          <section className="flex flex-col gap-4">
+          /* Details (no dividers — spacing only) */
+          <section className="flex flex-col gap-[26px]">
             <div>
-              <h2 className="pb-1 text-[17px] font-semibold text-[var(--rdp-text)]">
+              <h2 className="pb-[10px] text-[17px] font-bold text-[var(--rdp-text)]">
                 Funding summary
               </h2>
-              <div>
+              <div className="flex flex-col gap-[14px]">
                 <KVRow
                   label="Deposit amount"
                   value={`${tx.amount.toLocaleString("en-US", {
@@ -162,10 +185,10 @@ export function DepositDetailScreen() {
             </div>
 
             <div>
-              <h2 className="pb-1 text-[17px] font-semibold text-[var(--rdp-text)]">
+              <h2 className="pb-[10px] text-[17px] font-bold text-[var(--rdp-text)]">
                 Transaction details
               </h2>
-              <div>
+              <div className="flex flex-col gap-[14px]">
                 <KVRow label="Type" value={tx.depositType ?? "—"} />
                 <KVRow label="Method" value={tx.method ?? "—"} />
                 {tx.orderId && (
@@ -214,11 +237,13 @@ function KVRow({
   valueClass?: string;
 }) {
   return (
-    <div className="flex items-start justify-between gap-4 border-b border-[var(--rdp-border)] py-3.5 last:border-b-0">
-      <span className="shrink-0 text-[14px] text-[var(--rdp-text-2)]">{label}</span>
+    <div className="flex items-start justify-between gap-4 py-[3px]">
+      <span className="shrink-0 text-[13.5px] font-normal text-[var(--rdp-text-2)]">
+        {label}
+      </span>
       <span
         className={cn(
-          "flex min-w-0 items-center gap-1.5 break-all text-right text-[13.5px] font-medium text-[var(--rdp-text)]",
+          "flex min-w-0 items-center gap-1.5 break-all text-right text-[13.5px] font-normal text-[var(--rdp-text)]",
           valueClass
         )}
       >

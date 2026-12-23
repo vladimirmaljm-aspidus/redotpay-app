@@ -93,7 +93,7 @@ export function CardsScreen() {
       <section>
         <div
           className="relative aspect-[1.6/1] w-full overflow-hidden rounded-[24px] p-5"
-          style={{ background: "#7B85D6" }}
+          style={{ background: "#7688C8" }}
         >
           {/* Subtle diagonal sheen */}
           <div
@@ -134,10 +134,10 @@ export function CardsScreen() {
               className="flex w-[64px] flex-col items-center gap-2 active:opacity-70"
               aria-label={label}
             >
-              <span className="rdp-circle flex h-[52px] w-[52px] items-center justify-center">
-                <Icon className="h-[21px] w-[21px] text-[var(--rdp-text)]" strokeWidth={1.8} />
+              <span className="flex h-[43px] w-[43px] items-center justify-center rounded-full bg-[var(--rdp-surface)]">
+                <Icon className="h-[20px] w-[20px] text-[var(--rdp-text)]" strokeWidth={1.8} />
               </span>
-              <span className="text-[12.5px] font-medium text-[var(--rdp-text)]">{label}</span>
+              <span className="text-[13px] font-medium text-[var(--rdp-text)]">{label}</span>
             </button>
           ))}
         </div>
@@ -212,7 +212,7 @@ export function CardsScreen() {
         </div>
 
         <div className="mt-1">
-          <p className="py-2 text-[13px] font-semibold text-[var(--rdp-text-2)]">Tue, Dec 22</p>
+          <p className="py-2 text-[13px] font-normal text-[var(--rdp-tx-sub)]">Tue, Dec 22</p>
           {transactions
             .filter((t) => t.cardLast4)
             .slice(0, 3)
@@ -220,27 +220,22 @@ export function CardsScreen() {
               <button
                 key={tx.id}
                 onClick={() => openScreen("tx-detail", tx)}
-                className="flex w-full items-center gap-3 py-3 text-left active:opacity-70"
+                className="flex w-full items-center gap-[14px] py-[13px] text-left active:opacity-70"
               >
-                <TxIcon icon={tx.icon} size={44} />
+                <TxIcon icon={tx.icon} size={42} />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[15px] font-semibold text-[var(--rdp-text)]">
+                  <p className="truncate text-[14px] font-semibold text-[var(--rdp-text)]">
                     {tx.merchant}
                   </p>
-                  <p className="mt-0.5 text-[12.5px] text-[var(--rdp-text-2)]">
+                  <p className="mt-[5px] text-[11.5px] font-normal text-[var(--rdp-tx-sub)]">
                     2026-12-22 {fmtShortTime(tx.timestamp)}
                   </p>
                 </div>
                 <div className="text-right">
-                  <p
-                    className={cn(
-                      "text-[15px] font-semibold",
-                      tx.amount < 0 ? "text-[var(--rdp-text)]" : "text-[var(--rdp-green)]"
-                    )}
-                  >
+                  <p className="text-[13.5px] font-semibold text-[var(--rdp-text)]">
                     {fmtAmount(tx.amount)} {tx.currency}
                   </p>
-                  <p className={cn("mt-0.5 text-[12px] font-medium", statusColor(tx.status))}>
+                  <p className={cn("mt-[4px] text-[12px] font-medium", statusColor(tx.status))}>
                     {tx.status}
                   </p>
                 </div>

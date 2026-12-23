@@ -68,7 +68,7 @@ export function BottomNav() {
                   "text-[10.5px] leading-none",
                   active
                     ? "font-semibold text-[#EB0028]"
-                    : "font-medium text-[var(--rdp-text-2)]"
+                    : "font-medium text-[var(--rdp-tx-sub)]"
                 )}
               >
                 {label}
@@ -100,7 +100,7 @@ export function BottomNav() {
             "text-[10.5px] leading-none",
             tab === "trade"
               ? "font-semibold text-[#EB0028]"
-              : "font-medium text-[var(--rdp-text-2)]"
+              : "font-medium text-[var(--rdp-tx-sub)]"
           )}
         >
           Trade
