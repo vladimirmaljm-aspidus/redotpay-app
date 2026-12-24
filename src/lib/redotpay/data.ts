@@ -184,7 +184,7 @@ export const DATA: BootstrapPayload = {
         },
         {
           title: "Compliance re-review in progress",
-          time: "2026-12-24 09:48:05",
+          time: "2026-12-24 10:15:26",
           desc: "A repeat compliance review of your documentation is underway. Estimated completion: 1-2 business days. We may contact you if additional documents are required.",
           state: "active",
         },
