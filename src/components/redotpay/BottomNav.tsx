@@ -11,7 +11,18 @@ import {
   IconTradeFilled,
 } from "./ui/NavIcons";
 
-const TABS: {
+/* ============================================================
+   Bottom navigation — geometry measured 1:1 from the live app:
+   a compact ~46px floating capsule (fully-rounded ends) with
+   Home | Card | Recipients | Assets, plus a DETACHED circular
+   Trade button of the same height on the right. The active tab
+   is a full-height pill (inset ~2px) with the brand-red glyph.
+
+   When the Trade tab is open, the real app swaps the bar to
+   Pay | Home | Perps | Predictions — mirrored here.
+   ============================================================ */
+
+const MAIN_TABS: {
   id: TabId;
   label: string;
   icon: (p: { className?: string }) => React.ReactNode;
@@ -22,28 +33,88 @@ const TABS: {
   { id: "assets", label: "Assets", icon: IconAssetsFilled },
 ];
 
-/**
- * Bottom navigation — matches the real app 1:1: a wide frosted pill
- * with Home | Card | Recipients | Assets, plus a DETACHED circular
- * Trade button on the right (icon + label inside the circle).
- * Active tab sits on a neutral gray pill with a brand-red glyph.
- * The bar docks nearly flush with the screen bottom (8px) — like
- * the original, it overlaps the iOS home-indicator zone instead of
- * floating above the safe-area inset.
- */
 export function BottomNav() {
   const tab = useRdp((s) => s.tab);
   const setTab = useRdp((s) => s.setTab);
+  const showToast = useRdp((s) => s.showToast);
+
+  /* On the Trade tab the bar becomes Pay | Home | Perps | Predictions */
+  if (tab === "trade") {
+    return (
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 px-3 pb-[10px]">
+        <nav
+          className="rdp-navbar pointer-events-auto flex h-[46px] flex-1 items-stretch p-[2px]"
+          role="tablist"
+          aria-label="Main navigation"
+        >
+          <TradeModeTab
+            label="Pay"
+            active={false}
+            onClick={() => setTab("home")}
+            icon={
+              <svg viewBox="0 0 24 24" className="h-[19px] w-[19px]" aria-hidden="true">
+                <circle cx="12" cy="12" r="9.2" fill="currentColor" />
+                <text
+                  x="12"
+                  y="16.2"
+                  textAnchor="middle"
+                  fontSize="11.5"
+                  fontWeight="800"
+                  fontFamily="system-ui, sans-serif"
+                  fill="var(--rdp-nav-bg, #fff)"
+                >
+                  $
+                </text>
+              </svg>
+            }
+          />
+          <TradeModeTab
+            label="Home"
+            active
+            onClick={() => setTab("home")}
+            icon={<IconHomeFilled className="h-[19px] w-[19px]" />}
+          />
+          <TradeModeTab
+            label="Perps"
+            active={false}
+            onClick={() => showToast("Perps")}
+            icon={
+              <svg viewBox="0 0 24 24" className="h-[19px] w-[19px]" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M3.5 17.5l5-6 4 3.4 5.5-7" />
+                <path d="M15 7.6h3.9v3.9" />
+              </svg>
+            }
+          />
+          <TradeModeTab
+            label="Predictions"
+            active={false}
+            onClick={() => showToast("Predictions")}
+            icon={
+              <svg viewBox="0 0 24 24" className="h-[19px] w-[19px]" aria-hidden="true">
+                <circle cx="12" cy="12" r="9.2" fill="currentColor" />
+                <path
+                  d="M15.9 8.2 9 13.1m0 0v-3m0 3h3M8.1 15.8 15 10.9m0 0v3m0-3h-3"
+                  stroke="var(--rdp-nav-bg, #fff)"
+                  strokeWidth="1.7"
+                  strokeLinecap="round"
+                />
+              </svg>
+            }
+          />
+        </nav>
+      </div>
+    );
+  }
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 px-3 pb-[8px]">
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 px-3 pb-[10px]">
       {/* Main pill: 4 tabs */}
       <nav
-        className="rdp-navbar pointer-events-auto flex max-w-[78%] flex-1 items-stretch px-1.5 py-1.5"
+        className="rdp-navbar pointer-events-auto flex h-[46px] flex-1 items-stretch p-[2px]"
         role="tablist"
         aria-label="Main navigation"
       >
-        {TABS.map(({ id, label, icon: Icon }) => {
+        {MAIN_TABS.map(({ id, label, icon: Icon }) => {
           const active = tab === id;
           return (
             <button
@@ -53,22 +124,22 @@ export function BottomNav() {
               aria-label={label}
               onClick={() => setTab(id)}
               className={cn(
-                "flex flex-1 flex-col items-center justify-center gap-[3px] rounded-[22px] px-1 py-[7px] transition-colors",
+                "flex flex-1 flex-col items-center justify-center gap-[2px] rounded-full px-1 transition-colors",
                 active && "rdp-nav-active"
               )}
             >
               <Icon
                 className={cn(
-                  "h-[23px] w-[23px]",
-                  active ? "text-[#EB0028]" : "text-[var(--rdp-text)]"
+                  "h-[19px] w-[19px]",
+                  active ? "text-[var(--rdp-scan-red)]" : "text-[var(--rdp-text)]"
                 )}
               />
               <span
                 className={cn(
-                  "text-[10.5px] leading-none",
+                  "text-[10px] leading-none",
                   active
-                    ? "font-semibold text-[#EB0028]"
-                    : "font-normal text-[var(--rdp-text-2)]"
+                    ? "font-semibold text-[var(--rdp-scan-red)]"
+                    : "font-medium text-[var(--rdp-text-2)]"
                 )}
               >
                 {label}
@@ -78,34 +149,59 @@ export function BottomNav() {
         })}
       </nav>
 
-      {/* Detached Trade circle */}
+      {/* Detached Trade circle — same height as the bar */}
       <button
         role="tab"
         aria-label="Trade"
         aria-selected={tab === "trade"}
         onClick={() => setTab("trade")}
-        className={cn(
-          "rdp-navbar pointer-events-auto flex h-[68px] w-[68px] shrink-0 flex-col items-center justify-center gap-[3px] rounded-full",
-          tab === "trade" && "rdp-nav-active"
-        )}
+        className="rdp-navbar pointer-events-auto flex h-[46px] w-[64px] shrink-0 flex-col items-center justify-center gap-[2px] rounded-full"
       >
-        <IconTradeFilled
-          className={cn(
-            "h-[23px] w-[23px]",
-            tab === "trade" ? "text-[#EB0028]" : "text-[var(--rdp-text)]"
-          )}
-        />
-        <span
-          className={cn(
-            "text-[10.5px] leading-none",
-            tab === "trade"
-              ? "font-semibold text-[#EB0028]"
-              : "font-normal text-[var(--rdp-text-2)]"
-          )}
-        >
+        <IconTradeFilled className="h-[19px] w-[19px] text-[var(--rdp-text)]" />
+        <span className="text-[10px] font-medium leading-none text-[var(--rdp-text-2)]">
           Trade
         </span>
       </button>
     </div>
+  );
+}
+
+/* A tab inside the trade-mode bar */
+function TradeModeTab({
+  label,
+  active,
+  onClick,
+  icon,
+}: {
+  label: string;
+  active: boolean;
+  onClick: () => void;
+  icon: React.ReactNode;
+}) {
+  return (
+    <button
+      role="tab"
+      aria-selected={active}
+      aria-label={label}
+      onClick={onClick}
+      className={cn(
+        "flex flex-1 flex-col items-center justify-center gap-[2px] rounded-full px-1 transition-colors",
+        active && "rdp-nav-active"
+      )}
+    >
+      <span className={cn(active ? "text-[var(--rdp-scan-red)]" : "text-[var(--rdp-text)]")}>
+        {icon}
+      </span>
+      <span
+        className={cn(
+          "text-[10px] leading-none",
+          active
+            ? "font-semibold text-[var(--rdp-scan-red)]"
+            : "font-medium text-[var(--rdp-text-2)]"
+        )}
+      >
+        {label}
+      </span>
+    </button>
   );
 }

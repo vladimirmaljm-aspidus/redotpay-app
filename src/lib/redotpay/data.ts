@@ -41,7 +41,7 @@ export const DATA: BootstrapPayload = {
       timestamp: "2026-12-22T12:53:16",
       amount: -300.0,
       currency: "AED",
-      status: "Authorized",
+      status: "Cleared",
       points: 83.51,
       usdtAmount: -83.5169,
       mcc: "Auto Body Repair Shops",

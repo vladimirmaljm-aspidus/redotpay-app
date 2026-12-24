@@ -43,6 +43,12 @@ export function fmtFullTime(ts: string): string {
   )}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
 }
 
+/** "2026-12-22 12:53" — list rows on Home drop the seconds
+    (the detail screens keep them, like the real app). */
+export function fmtListTime(ts: string): string {
+  return fmtFullTime(ts).slice(0, 16);
+}
+
 /** "12:53:16" — short time for transaction rows. */
 export function fmtShortTime(ts: string): string {
   const d = new Date(ts.replace(" ", "T"));

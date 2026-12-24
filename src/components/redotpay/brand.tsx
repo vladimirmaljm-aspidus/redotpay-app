@@ -105,6 +105,28 @@ export function AvatarBear({ size = 56 }: { size?: number }) {
   );
 }
 
+/** Filled gift glyph — the real app's Invite icon is a solid
+    filled gift box (lucide's outline Gift does not match). */
+export function GiftFilled({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" fill="currentColor">
+      {/* lid */}
+      <path d="M3.6 6.6h16.8c.44 0 .8.36.8.8v2.2a.8.8 0 0 1-.8.8H3.6a.8.8 0 0 1-.8-.8V7.4c0-.44.36-.8.8-.8Z" />
+      {/* body with knocked-out vertical ribbon */}
+      <mask id="rdp-gift-ribbon">
+        <rect x="2.8" y="11" width="18.4" height="10" rx="1.4" fill="white" />
+        <rect x="10.7" y="11" width="2.6" height="10" fill="black" />
+      </mask>
+      <rect x="2.8" y="11" width="18.4" height="10" rx="1.4" mask="url(#rdp-gift-ribbon)" />
+      {/* ribbon stripe re-drawn in the pill background color */}
+      <rect x="10.7" y="6.6" width="2.6" height="14.4" fill="var(--rdp-surface, #f2f2f4)" />
+      {/* bow knobs */}
+      <path d="M12 6.4 9.5 3.2c-.9-1.1-2.7-.2-2.3 1.2l.8 2H12Z" />
+      <path d="M12 6.4l2.5-3.2c.9-1.1 2.7-.2 2.3 1.2l-.8 2H12Z" />
+    </svg>
+  );
+}
+
 /** Status text color helper — theme-aware green/orange/red. */
 export function statusColor(status: string): string {
   switch (status) {

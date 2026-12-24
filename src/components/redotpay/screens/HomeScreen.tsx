@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import {
   Bell,
   Eye,
@@ -10,13 +10,13 @@ import {
   MoreHorizontal,
   ChevronRight,
   ChevronDown,
+  Check,
 } from "lucide-react";
 import { useRdp } from "@/lib/redotpay/store";
-import { fmtBalance, fmtAmount, fmtFullTime } from "@/lib/redotpay/format";
-import { AvatarLion, AvatarBear, UsdtBadge, AedBadge, statusColor } from "../brand";
+import { fmtBalance, fmtAmount, fmtListTime } from "@/lib/redotpay/format";
+import { AvatarLion, AvatarBear, UsdtBadge, AedBadge, statusColor, GiftFilled } from "../brand";
 import { TxIcon } from "../ui/TxIcon";
 import { IconQrFilled, IconScanFrame } from "../ui/NavIcons";
-import { Gift } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Transaction } from "@/lib/redotpay/types";
 
@@ -32,7 +32,7 @@ export function HomeScreen() {
   const unreadCount = data.notifications.filter((n) => !n.read).length;
 
   return (
-    <div className="rdp-fade-up flex flex-col gap-7 px-4 pb-44 pt-3">
+    <div className="rdp-fade-up flex flex-col gap-7 px-4 pb-40 pt-3">
       {/* ---------- Header: avatar | Invite + bell ---------- */}
       <header className="flex items-center justify-between">
         <button
@@ -50,18 +50,18 @@ export function HomeScreen() {
             <span className="text-[13px] font-medium text-[var(--rdp-text)]">
               Invite
             </span>
-            <Gift className="h-[17px] w-[17px] text-[var(--rdp-text)]" strokeWidth={2} />
+            <GiftFilled className="h-[16px] w-[16px] text-[var(--rdp-text)]" />
           </button>
           <button
             aria-label="Notifications"
             onClick={() => openScreen("notifications")}
-            className="rdp-circle relative flex h-9 w-9 items-center justify-center active:opacity-70"
+            className="rdp-chip-float relative flex h-9 w-9 items-center justify-center active:opacity-70"
           >
             <Bell className="h-[18px] w-[18px] text-[var(--rdp-text)]" strokeWidth={1.8} />
             {unreadCount > 0 && (
               <span
                 aria-hidden="true"
-                className="absolute right-[7px] top-[7px] h-[8px] w-[8px] rounded-full bg-[#EB0028]"
+                className="absolute right-[7px] top-[7px] h-[8px] w-[8px] rounded-full bg-[var(--rdp-scan-red)]"
               />
             )}
           </button>
@@ -83,18 +83,11 @@ export function HomeScreen() {
               <Eye className="h-4 w-4" strokeWidth={1.8} />
             )}
           </button>
-          <button
-            onClick={() => showToast("Currency: AED")}
-            className="mt-1 flex items-baseline gap-2 text-left active:opacity-70"
-          >
-            <span className="text-[52px] font-bold leading-none tracking-tight text-[var(--rdp-text)]">
-              {hideBalance ? "••••••" : fmtBalance(profile.totalValue)}
-            </span>
-            <span className="flex items-center gap-0.5 text-[19px] font-semibold text-[var(--rdp-text)]">
-              {profile.currency}
-              <ChevronDown className="h-4 w-4 text-[var(--rdp-text)]" strokeWidth={2.2} />
-            </span>
-          </button>
+          <CurrencyPicker
+            hideBalance={hideBalance}
+            balance={fmtBalance(profile.totalValue)}
+            currency={profile.currency}
+          />
         </div>
         <button
           onClick={() => openScreen("deposit")}
@@ -109,9 +102,9 @@ export function HomeScreen() {
         <ActionCircle
           label="Scan"
           red
-          size={66}
+          size={64}
           onClick={() => openScreen("scan")}
-          icon={<IconScanFrame className="h-[30px] w-[30px] text-white" />}
+          icon={<IconScanFrame className="h-[28px] w-[28px] text-white" />}
         />
         <ActionCircle
           label="Receive"
@@ -126,7 +119,7 @@ export function HomeScreen() {
         <ActionCircle
           label="More"
           onClick={() => openScreen("more")}
-          icon={<MoreHorizontal className="h-7 w-7 text-[var(--rdp-text)]" strokeWidth={1.8} />}
+          icon={<MoreHorizontal className="h-7 w-7 text-[var(--rdp-text)]" strokeWidth={2} />}
         />
       </section>
 
@@ -254,7 +247,7 @@ function HomeTxRow({ tx }: { tx: Transaction }) {
   return (
     <button
       onClick={() => openScreen(tx.kind === "deposit" ? "deposit-detail" : "tx-detail", tx)}
-      className="flex w-full items-center gap-3 rdp-hairline-b py-3.5 text-left last:border-b-0 active:opacity-70"
+      className="flex w-full items-center gap-3 py-3.5 text-left active:opacity-70"
     >
       <TxIcon icon={tx.icon} size={44} />
       <div className="min-w-0 flex-1">
@@ -265,7 +258,7 @@ function HomeTxRow({ tx }: { tx: Transaction }) {
           <p className="mt-0.5 text-[12.5px] text-[var(--rdp-text-2)]">·· {tx.cardLast4}</p>
         )}
         <p className="mt-0.5 text-[12.5px] text-[var(--rdp-text-2)]">
-          {fmtFullTime(tx.timestamp)}
+          {fmtListTime(tx.timestamp)}
         </p>
       </div>
       <div className="text-right">
@@ -415,8 +408,91 @@ function ActionCircle({
       >
         {icon}
       </span>
-      <span className="text-[12.5px] text-[var(--rdp-text)]">{label}</span>
+      <span className="text-[12.5px] font-medium text-[var(--rdp-text)]">{label}</span>
     </button>
+  );
+}
+
+/* ---------- Currency picker: big balance + AED⌄ opens a small
+   dropdown (USD / AED / More) like the real app. ---------- */
+function CurrencyPicker({
+  hideBalance,
+  balance,
+  currency,
+}: {
+  hideBalance: boolean;
+  balance: string;
+  currency: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const showToast = useRdp((s) => s.showToast);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDoc = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", onDoc);
+    return () => document.removeEventListener("mousedown", onDoc);
+  }, [open]);
+
+  return (
+    <div className="relative mt-1" ref={ref}>
+      <button
+        onClick={() => setOpen(!open)}
+        className="flex items-baseline gap-2 text-left active:opacity-70"
+        aria-label="Select currency"
+        aria-expanded={open}
+      >
+        <span className="text-[44px] font-bold leading-none tracking-tight text-[var(--rdp-text)]">
+          {hideBalance ? "••••••" : balance}
+        </span>
+        <span className="flex items-center gap-0.5 text-[17px] font-semibold text-[var(--rdp-text)]">
+          {currency}
+          <ChevronDown className="h-4 w-4 text-[var(--rdp-text)]" strokeWidth={2.2} />
+        </span>
+      </button>
+
+      {open && (
+        <div className="absolute left-0 top-full z-30 mt-2 w-[140px] overflow-hidden rounded-3xl bg-[var(--rdp-float-bg)] py-1.5 shadow-[var(--rdp-shadow-float)]">
+          {["USD", "AED"].map((c) => (
+            <button
+              key={c}
+              onClick={() => {
+                setOpen(false);
+                showToast(c === "AED" ? "Currency: AED" : `Currency: ${c}`);
+              }}
+              className="flex w-full items-center justify-between px-5 py-2.5 text-left active:opacity-60"
+            >
+              <span
+                className={cn(
+                  "text-[15px]",
+                  c === currency
+                    ? "font-semibold text-[var(--rdp-text)]"
+                    : "font-normal text-[var(--rdp-text-2)]"
+                )}
+              >
+                {c}
+              </span>
+              {c === currency && (
+                <Check className="h-4 w-4 text-[var(--rdp-text)]" strokeWidth={2.4} />
+              )}
+            </button>
+          ))}
+          <button
+            onClick={() => {
+              setOpen(false);
+              showToast("More currencies");
+            }}
+            className="flex w-full items-center justify-between px-5 py-2.5 text-left active:opacity-60"
+          >
+            <span className="text-[15px] text-[var(--rdp-text-2)]">More</span>
+            <ChevronRight className="h-4 w-4 text-[var(--rdp-text-2)]" strokeWidth={2} />
+          </button>
+        </div>
+      )}
+    </div>
   );
 }
 

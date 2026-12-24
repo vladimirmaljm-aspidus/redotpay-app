@@ -10,6 +10,7 @@ import {
   EyeOff,
   TrendingUp,
   CreditCard,
+  BookOpen,
 } from "lucide-react";
 import { useRdp } from "@/lib/redotpay/store";
 import { AvatarBear, UsdtBadge } from "../brand";
@@ -283,58 +284,228 @@ export function AssetsScreen() {
 }
 
 /* ============================================================
-   Trade tab — simple market view
+   Trade tab — the real app's trading screen: big title with
+   search + wallet buttons, Est. total value, Perps/Predictions
+   feature cards, Market chips (Crypto/Stocks/Commodities/
+   Indices), market list (BTC/ETH/HYPE with "--" placeholders)
+   and Hot predictions.
    ============================================================ */
 export function TradeScreen() {
   const showToast = useRdp((s) => s.showToast);
   const data = useRdp((s) => s.data);
+  const hideBalance = useRdp((s) => s.hideBalance);
+  const toggleHideBalance = useRdp((s) => s.toggleHideBalance);
+  const [chip, setChip] = useState<"Crypto" | "Stocks" | "Commodities" | "Indices">("Crypto");
   if (!data) return null;
-  const { rates } = data;
 
-  const pairs = [
-    { pair: "USDT / AED", price: rates.usdtAed.toString(), change: "+0.12%" },
-    { pair: "BTC / USDT", price: "96,412.50", change: "-1.24%" },
-    { pair: "ETH / USDT", price: "3,318.20", change: "+2.06%" },
-    { pair: "SOL / USDT", price: "214.38", change: "+4.51%" },
+  const chips = ["Crypto", "Stocks", "Commodities", "Indices"] as const;
+  const markets = [
+    {
+      name: "BTC / USD",
+      icon: (
+        <span className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full bg-[#F7931A]">
+          <span className="text-[19px] font-bold text-white">₿</span>
+        </span>
+      ),
+    },
+    {
+      name: "ETH / USD",
+      icon: (
+        <span className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full bg-[#EDEDF0]">
+          <svg viewBox="0 0 32 48" className="h-[19px] w-[13px]" aria-hidden="true">
+            <polygon points="16,0 4,24 16,31 28,24" fill="#627EEA" />
+            <polygon points="16,0 16,31 28,24" fill="#8FA2F5" />
+            <polygon points="4,27 16,34 28,27 16,48" fill="#627EEA" />
+            <polygon points="16,34 28,27 16,48" fill="#4559C8" />
+          </svg>
+        </span>
+      ),
+    },
+    {
+      name: "HYPE / USD",
+      icon: (
+        <span className="flex h-[38px] w-[38px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#0F2E29]">
+          <svg viewBox="0 0 40 40" className="h-[24px] w-[24px]" aria-hidden="true">
+            <path d="M8 26 16 12l6 9 4-6 6 11z" fill="#97FCE4" />
+          </svg>
+        </span>
+      ),
+    },
   ];
 
   return (
-    <div className="rdp-fade-up flex flex-col gap-5 px-4 pb-44 pt-3">
-      <h1 className="text-[28px] font-bold tracking-tight text-[var(--rdp-text)]">Trade</h1>
-
-      <div className="rdp-card divide-y divide-[var(--rdp-divider)] divide-y-[0.5px]">
-        {pairs.map((p) => (
+    <div className="rdp-fade-up flex flex-col gap-5 px-4 pb-40 pt-3">
+      {/* ---------- Title + search/wallet buttons ---------- */}
+      <header className="flex items-center justify-between">
+        <h1 className="text-[28px] font-bold tracking-tight text-[var(--rdp-text)]">Trade</h1>
+        <div className="flex items-center gap-2.5">
           <button
-            key={p.pair}
-            onClick={() => showToast(`${p.pair} trading`)}
-            className="flex w-full items-center justify-between px-4 py-4 pr-5 text-left active:opacity-70"
+            aria-label="Search"
+            onClick={() => showToast("Search markets")}
+            className="rdp-chip-float flex h-9 w-9 items-center justify-center active:opacity-70"
           >
-            <div>
-              <p className="text-[15px] font-semibold text-[var(--rdp-text)]">{p.pair}</p>
-              <p className="mt-0.5 text-[12.5px] text-[var(--rdp-text-2)]">RedotPay Markets</p>
-            </div>
-            <div className="text-right">
-              <p className="text-[15px] font-semibold text-[var(--rdp-text)]">{p.price}</p>
-              <p
-                className={
-                  p.change.startsWith("+")
-                    ? "mt-0.5 text-[12.5px] font-medium text-[var(--rdp-green)]"
-                    : "mt-0.5 text-[12.5px] font-medium text-[#EB0028]"
-                }
-              >
-                {p.change}
-              </p>
-            </div>
+            <Search className="h-[17px] w-[17px] text-[var(--rdp-text)]" strokeWidth={2} />
           </button>
-        ))}
-      </div>
+          <button
+            aria-label="Wallet"
+            onClick={() => openDeposit()}
+            className="rdp-chip-float flex h-9 w-9 items-center justify-center active:opacity-70"
+          >
+            <CreditCard className="h-[17px] w-[17px] text-[var(--rdp-text)]" strokeWidth={2} />
+          </button>
+        </div>
+      </header>
 
-      <button
-        onClick={() => showToast("Trade coming soon")}
-        className="rdp-btn-primary h-[50px] w-full text-[15px]"
-      >
-        Start trading
-      </button>
+      {/* ---------- Est. total value ---------- */}
+      <section>
+        <button
+          onClick={toggleHideBalance}
+          className="flex items-center gap-1.5 text-[var(--rdp-text-2)] active:opacity-70"
+          aria-label={hideBalance ? "Show balance" : "Hide balance"}
+        >
+          <span className="text-[14px]">Est. total value</span>
+          {hideBalance ? (
+            <EyeOff className="h-4 w-4" strokeWidth={1.8} />
+          ) : (
+            <Eye className="h-4 w-4" strokeWidth={1.8} />
+          )}
+        </button>
+        <p className="mt-1 flex items-baseline gap-2">
+          <span className="text-[32px] font-bold leading-none tracking-tight text-[var(--rdp-text)]">
+            {hideBalance ? "••••••" : fmtBalance(336.51)}
+          </span>
+          <span className="text-[15px] font-semibold text-[var(--rdp-text-2)]">AED</span>
+        </p>
+      </section>
+
+      {/* ---------- Perps / Predictions cards ---------- */}
+      <section className="grid grid-cols-2 gap-3">
+        <div className="flex h-[120px] flex-col justify-between rounded-3xl bg-[var(--rdp-widget-inset)] p-4">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-[34px] w-[34px] items-center justify-center rounded-full bg-[var(--rdp-surface)]">
+              <TrendingUp className="h-[17px] w-[17px] text-[var(--rdp-text)]" strokeWidth={2} />
+            </span>
+            <span className="text-[15px] font-bold text-[var(--rdp-text)]">Perps</span>
+          </div>
+          <button
+            onClick={() => showToast("Perps — retrying")}
+            className="rdp-btn-primary h-[34px] w-max px-4 text-[13px]"
+          >
+            Retry
+          </button>
+        </div>
+        <div className="flex h-[120px] flex-col justify-between rounded-3xl bg-[var(--rdp-widget-inset)] p-4">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-[34px] w-[34px] items-center justify-center rounded-full bg-[var(--rdp-surface)]">
+              <span className="text-[16px] font-bold text-[var(--rdp-text)]">%</span>
+            </span>
+            <span className="text-[15px] font-bold text-[var(--rdp-text)]">Predictions</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              aria-label="How it works"
+              onClick={() => showToast("How predictions work")}
+              className="flex h-[34px] w-[34px] items-center justify-center rounded-full bg-[var(--rdp-surface)] active:opacity-70"
+            >
+              <BookOpen className="h-[15px] w-[15px] text-[var(--rdp-text)]" strokeWidth={2} />
+            </button>
+            <button
+              onClick={() => showToast("Add funds")}
+              className="rdp-btn-primary h-[34px] flex-1 text-[13px]"
+            >
+              Add funds
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* ---------- Market ---------- */}
+      <section>
+        <div className="flex items-center justify-between">
+          <h2 className="text-[20px] font-bold tracking-tight text-[var(--rdp-text)]">Market</h2>
+          <button
+            onClick={() => showToast("All markets")}
+            aria-label="All markets"
+            className="text-[var(--rdp-text-2)]"
+          >
+            <ChevronRight className="h-5 w-5" strokeWidth={2} />
+          </button>
+        </div>
+        <div className="hide-scrollbar mt-3 flex gap-2.5 overflow-x-auto">
+          {chips.map((c) => (
+            <button
+              key={c}
+              onClick={() => setChip(c)}
+              aria-pressed={chip === c}
+              className={cn(
+                "h-9 shrink-0 rounded-full px-4 text-[13.5px] font-medium transition-colors",
+                chip === c
+                  ? "rdp-chip-active"
+                  : "bg-[var(--rdp-surface)] text-[var(--rdp-text)]"
+              )}
+            >
+              {c}
+            </button>
+          ))}
+        </div>
+        {/* market list card */}
+        <div className="mt-3 rounded-3xl bg-[var(--rdp-widget-inset)] px-4">
+          {markets.map((m) => (
+            <button
+              key={m.name}
+              onClick={() => showToast(`${m.name} — loading market data`)}
+              className="flex w-full items-center gap-3.5 py-4 text-left active:opacity-70"
+            >
+              {m.icon}
+              <div className="min-w-0 flex-1">
+                <p className="text-[15.5px] font-bold text-[var(--rdp-text)]">{m.name}</p>
+                <p className="mt-0.5 text-[12.5px] text-[var(--rdp-text-2)]">--</p>
+              </div>
+              <div className="text-right">
+                <p className="text-[14.5px] font-semibold text-[var(--rdp-text)]">--</p>
+                <p className="mt-0.5 text-[12px] text-[var(--rdp-text-2)]">--</p>
+              </div>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* ---------- Hot predictions ---------- */}
+      <section>
+        <div className="flex items-center justify-between">
+          <h2 className="text-[20px] font-bold tracking-tight text-[var(--rdp-text)]">
+            Hot predictions
+          </h2>
+          <button
+            onClick={() => showToast("All predictions")}
+            aria-label="All predictions"
+            className="text-[var(--rdp-text-2)]"
+          >
+            <ChevronRight className="h-5 w-5" strokeWidth={2} />
+          </button>
+        </div>
+        <button
+          onClick={() => showToast("Boxing — place a prediction")}
+          className="mt-3 flex w-full items-center gap-3.5 rounded-3xl bg-[var(--rdp-widget-inset)] p-4 text-left active:opacity-70"
+        >
+          <span className="flex h-[44px] w-[44px] items-center justify-center rounded-full bg-[#F3DEE9]">
+            <svg viewBox="0 0 24 24" className="h-[22px] w-[22px]" fill="none" stroke="var(--rdp-text)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M7 11V8a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v3M5 11h14v3a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5zM9 19v2M15 19v2" />
+            </svg>
+          </span>
+          <div className="flex-1">
+            <p className="text-[16px] font-bold text-[var(--rdp-text)]">Boxing</p>
+            <p className="mt-0.5 text-[12.5px] text-[var(--rdp-text-2)]">
+              Predict fight outcomes — live now
+            </p>
+          </div>
+          <ChevronRight className="h-4 w-4 text-[var(--rdp-text-2)]" strokeWidth={2} />
+        </button>
+      </section>
     </div>
   );
+
+  function openDeposit() {
+    useRdp.getState().openScreen("deposit");
+  }
 }

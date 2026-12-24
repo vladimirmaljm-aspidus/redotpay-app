@@ -42,11 +42,11 @@ export function DepositDetailScreen() {
 
       <div className="flex-1 px-4 pb-32">
         {/* ---------- Hero ---------- */}
-        <section className="rdp-hairline-b flex flex-col items-center gap-2 pb-6 pt-4">
-          <span className="flex h-[64px] w-[64px] items-center justify-center rounded-full bg-[var(--rdp-surface)]">
+        <section className="flex flex-col items-center gap-2 pb-6 pt-4">
+          <span className="flex h-[64px] w-[64px] items-center justify-center rounded-full bg-[var(--rdp-surface-2)]">
             <span className="text-[32px] font-light text-[var(--rdp-text)]">+</span>
           </span>
-          <h1 className="text-[18px] font-semibold text-[var(--rdp-text)]">Deposit details</h1>
+          <h1 className="text-[17px] font-medium text-[var(--rdp-text-2)]">Deposit details</h1>
           <p className="text-[32px] font-bold tracking-tight text-[var(--rdp-text)]">
             {fmtAmount(tx.amount)} {tx.currency}
           </p>
@@ -56,7 +56,7 @@ export function DepositDetailScreen() {
         </section>
 
         {/* ---------- Segmented toggle ---------- */}
-        <div className="flex gap-1 rounded-full bg-[var(--rdp-surface)] p-1 my-4">
+        <div className="flex gap-1 rounded-full bg-[var(--rdp-seg-bg)] p-1 my-4">
           <button
             onClick={() => setTab("status")}
             className={cn(
@@ -113,13 +113,13 @@ export function DepositDetailScreen() {
                       </span>
                     )}
                     {!last && (
-                      <span className="w-[2px] flex-1 bg-[var(--rdp-surface)]" />
+                      <span className="w-[2px] flex-1 bg-[var(--rdp-timeline-line)]" />
                     )}
                   </div>
                   <div className={cn("flex-1", !last && "pb-6")}>
                     <p
                       className={cn(
-                        "text-[15px] font-medium",
+                        "text-[15px] font-semibold",
                         state === "failed"
                           ? "text-[var(--rdp-red)]"
                           : state === "active"
@@ -129,8 +129,8 @@ export function DepositDetailScreen() {
                     >
                       {step.title}
                     </p>
-                    <p className="mt-0.5 text-[12.5px] text-[var(--rdp-text-2)]">{step.time}</p>
-                    <p className="mt-1.5 text-[13.5px] leading-relaxed text-[var(--rdp-text-2)]">
+                    <p className="mt-0.5 text-[12.5px] text-[var(--rdp-timeline-text)]">{step.time}</p>
+                    <p className="mt-1.5 text-[13.5px] leading-relaxed text-[var(--rdp-timeline-text)]">
                       {step.desc}
                     </p>
                   </div>
@@ -214,7 +214,7 @@ function KVRow({
   valueClass?: string;
 }) {
   return (
-    <div className="rdp-hairline-b flex items-start justify-between gap-4 py-3.5 last:border-b-0">
+    <div className="flex items-start justify-between gap-4 py-3.5">
       <span className="shrink-0 text-[14px] text-[var(--rdp-text-2)]">{label}</span>
       <span
         className={cn(
