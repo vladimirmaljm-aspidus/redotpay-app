@@ -12,6 +12,11 @@ import { NotificationsScreen } from "./screens/NotificationsScreen";
 import { UnderReviewScreen } from "./screens/UnderReviewScreen";
 import { ProfileScreen } from "./screens/ProfileScreen";
 import { PasscodeScreen } from "./screens/PasscodeScreen";
+import {
+  TicketsScreen,
+  TicketDetailScreen,
+  TicketStatusScreen,
+} from "./screens/TicketsScreens";
 import { PullToRefresh } from "./ui/PullToRefresh";
 import {
   SendScreen,
@@ -103,6 +108,9 @@ export function RedotPayApp() {
             {screen === "invite" && <InviteScreen />}
             {screen === "asset-detail" && <AssetDetailScreen />}
             {screen === "bank-transfer" && <BankTransferScreen />}
+            {screen === "tickets" && <TicketsScreen />}
+            {screen === "ticket-detail" && <TicketDetailScreen />}
+            {screen === "ticket-status" && <TicketStatusScreen />}
           </div>
         )}
 

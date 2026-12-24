@@ -2,7 +2,12 @@
    RedotPay — domain types
    ============================================================ */
 
-export type TxStatus = "Authorized" | "Pending" | "Cleared" | "Declined";
+export type TxStatus =
+  | "Authorized"
+  | "Pending"
+  | "Cleared"
+  | "Declined"
+  | "Reopened";
 export type TxKind = "card" | "deposit";
 export type TxIcon = "car" | "taxi" | "store" | "plus" | "building";
 
@@ -38,8 +43,16 @@ export interface Transaction {
   /** Payer / receiver blocks shown at the bottom of the Details tab. */
   payer?: { name: string; account: string; bank?: string; swift?: string };
   receiver?: { name: string; account: string; bic?: string };
-  /** Status timeline for deposits. */
-  timeline?: { title: string; time: string; desc: string }[];
+  /** Status timeline for deposits. Each step may carry an explicit
+   * state: done (green check), failed (red X) or active (orange pulse). */
+  timeline?: TimelineStep[];
+}
+
+export interface TimelineStep {
+  title: string;
+  time: string;
+  desc: string;
+  state?: "done" | "failed" | "active";
 }
 
 export interface Recipient {
@@ -133,6 +146,38 @@ export interface BootstrapPayload {
   assets: AssetToken[];
   /** Fiat asset list (Assets tab, Fiat). */
   fiatAssets: FiatAsset[];
+  /** Support tickets (Tickets screen) — bundled, like assets. */
+  tickets: Ticket[];
+}
+
+/* ---------- Support tickets (IMG_7071-78) ---------- */
+
+export type TicketStatus = "Under review" | "Approved";
+
+/** One chat message inside a ticket's Status thread. */
+export interface TicketMessage {
+  from: "bot" | "user";
+  text: string;
+  /** Timestamp under the bubble, e.g. "2026-12-24 07:45:43". */
+  time: string;
+  /** Optional white pill CTA rendered inside the bubble. */
+  action?: "Continue";
+}
+
+export interface Ticket {
+  id: string;
+  /** Card title on the list, e.g. "Local currency deposit pending". */
+  title: string;
+  status: TicketStatus;
+  /** Creation time on the list, e.g. "2026-12-24 16:58". */
+  created: string;
+  /** Full seconds value on the detail page, e.g. "2026-12-24 16:58:15". */
+  createdFull: string;
+  ticketId: string;
+  /** Type shown on the detail page, e.g. "Local currency deposit pending". */
+  type: string;
+  /** Chat thread (drives the "Track progress" button + Status screen). */
+  thread?: TicketMessage[];
 }
 
 export type TabId = "home" | "cards" | "recipients" | "assets" | "trade";
@@ -151,4 +196,7 @@ export type ScreenId =
   | "profile"
   | "invite"
   | "asset-detail"
-  | "bank-transfer";
+  | "bank-transfer"
+  | "tickets"
+  | "ticket-detail"
+  | "ticket-status";

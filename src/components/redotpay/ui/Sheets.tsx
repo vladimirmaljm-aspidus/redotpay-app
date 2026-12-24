@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Search, Check } from "lucide-react";
 import { useRdp } from "@/lib/redotpay/store";
 import { cn } from "@/lib/utils";
@@ -91,13 +91,16 @@ export function TokenPickerSheet({
   const [q, setQ] = useState("");
   const [mountedQ, setMountedQ] = useState("");
 
-  // reset search each time the sheet re-opens
-  useEffect(() => {
+  // reset search each time the sheet re-opens (state adjusted during
+  // render — the React-recommended pattern, no cascading effect)
+  const [prevOpen, setPrevOpen] = useState(open);
+  if (open !== prevOpen) {
+    setPrevOpen(open);
     if (open) {
       setQ("");
       setMountedQ("");
     }
-  }, [open]);
+  }
 
   if (!data) return null;
 
@@ -282,9 +285,12 @@ export function ConfirmSendSheet({
   const data = useRdp((s) => s.data);
   const [done, setDone] = useState(false);
 
-  useEffect(() => {
+  // reset the success state each time the sheet re-opens
+  const [prevOpen, setPrevOpen] = useState(open);
+  if (open !== prevOpen) {
+    setPrevOpen(open);
     if (open) setDone(false);
-  }, [open]);
+  }
 
   if (!data || !open) return null;
 

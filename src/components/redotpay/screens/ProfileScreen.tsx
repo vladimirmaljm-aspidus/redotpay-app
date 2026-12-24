@@ -10,6 +10,7 @@ import {
   Info,
   Sparkles,
   Settings,
+  Ticket as TicketIcon,
   UserPlus,
 } from "lucide-react";
 import { useRdp } from "@/lib/redotpay/store";
@@ -158,6 +159,17 @@ export function ProfileScreen() {
               </span>
             }
             onClick={() => openScreen("under-review")}
+          />
+          <ProfileRow
+            icon={<TicketIcon className="h-[21px] w-[21px]" strokeWidth={1.8} />}
+            label="Tickets"
+            right={
+              <ChevronRight
+                className="h-4 w-4 text-[var(--rdp-text-2)]"
+                strokeWidth={2}
+              />
+            }
+            onClick={() => openScreen("tickets")}
           />
           <ProfileRow
             icon={<Nfc className="h-[22px] w-[22px]" strokeWidth={1.8} />}

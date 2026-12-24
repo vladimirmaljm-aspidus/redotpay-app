@@ -109,27 +109,40 @@ export function DepositDetailScreen() {
         </div>
 
         {tab === "status" ? (
-          /* ---------- Timeline (solid connector, gaps at circles) ---------- */
+          /* ---------- Timeline (solid connector, gaps at circles).
+             Each step may carry a state: done (green check), failed
+             (red X) or active (orange pulsing dot — review running).
+             Legacy fallback: the final step of a Declined deposit is
+             rendered as failed. ---------- */
           <section className="flex flex-col">
             {(tx.timeline ?? []).map((step, i) => {
               const last = i === (tx.timeline?.length ?? 0) - 1;
-              // the final "Declined" step renders as a red X
-              const declined = tx.status === "Declined" && last;
+              const state =
+                step.state ??
+                (tx.status === "Declined" && last ? "failed" : "done");
               return (
                 <div key={step.title} className="flex gap-[14px]">
                   <div className="flex flex-col items-center">
-                    <span
-                      className={cn(
-                        "flex h-[20px] w-[20px] shrink-0 items-center justify-center rounded-full",
-                        declined ? "bg-[#EB0028]" : "bg-[var(--rdp-green)]"
-                      )}
-                    >
-                      {declined ? (
-                        <X className="h-[11px] w-[11px] text-white" strokeWidth={3.5} />
-                      ) : (
-                        <Check className="h-[11px] w-[11px] text-white" strokeWidth={3.5} />
-                      )}
-                    </span>
+                    {state === "active" ? (
+                      <span className="rdp-step-active flex h-[20px] w-[20px] shrink-0 items-center justify-center rounded-full">
+                        <span className="rdp-step-dot" />
+                      </span>
+                    ) : (
+                      <span
+                        className={cn(
+                          "flex h-[20px] w-[20px] shrink-0 items-center justify-center rounded-full",
+                          state === "failed"
+                            ? "bg-[#EB0028]"
+                            : "bg-[var(--rdp-green)]"
+                        )}
+                      >
+                        {state === "failed" ? (
+                          <X className="h-[11px] w-[11px] text-white" strokeWidth={3.5} />
+                        ) : (
+                          <Check className="h-[11px] w-[11px] text-white" strokeWidth={3.5} />
+                        )}
+                      </span>
+                    )}
                     {/* SOLID gray connector — starts 10px below the circle,
                         ends 10px above the next one (pixel-measured) */}
                     {!last && (
@@ -143,9 +156,11 @@ export function DepositDetailScreen() {
                     <p
                       className={cn(
                         "text-[16px] font-semibold",
-                        declined
+                        state === "failed"
                           ? "text-[var(--rdp-red)]"
-                          : "text-[var(--rdp-text)]"
+                          : state === "active"
+                            ? "text-[var(--rdp-orange)]"
+                            : "text-[var(--rdp-text)]"
                       )}
                     >
                       {step.title}

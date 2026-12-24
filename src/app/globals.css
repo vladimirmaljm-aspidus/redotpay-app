@@ -78,6 +78,7 @@
   --rdp-btn-deposit-bg: #0a0a0a; /* Deposit pill next to balance */
   --rdp-btn-deposit-fg: #ffffff;
   --rdp-widget-inset: #e9e9ee;   /* send-widget inset rows (light) */
+  --rdp-bubble: #e9e9ee;          /* ticket chat bubbles (light) */
 }
 
 /* ============================================================
@@ -118,6 +119,7 @@
   --rdp-seg-idle: #cacaca;      /* unselected segment text */
   --rdp-header-circle: #1a1a1a; /* small header circles (invite) */
   --rdp-bell-bg: #141414;       /* bell circle (pixel-sampled) */
+  --rdp-bubble: #2e2e31;        /* ticket chat bubbles (pixel-measured) */
   --rdp-card: #7b85d6;
   --rdp-usdt: #26a17b;
   --rdp-shadow-nav: 0 6px 24px rgba(0, 0, 0, 0.55), 0 1px 4px rgba(0, 0, 0, 0.4);
@@ -316,6 +318,20 @@ body {
 .rdp-timeline-line {
   width: 2px;
   background: var(--rdp-timeline-line);
+}
+
+/* Active (in-progress) timeline step — orange ring + pulsing dot */
+.rdp-step-active {
+  background: transparent;
+  border: 2px solid var(--rdp-orange);
+}
+.rdp-step-dot {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--rdp-orange);
+  animation: rdp-pulse-soft 1.4s ease-in-out infinite;
 }
 
 /* Hide scrollbars but keep scroll */

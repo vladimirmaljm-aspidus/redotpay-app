@@ -8,6 +8,7 @@ import type {
   Recipient,
   ScreenId,
   TabId,
+  Ticket,
   Transaction,
 } from "./types";
 
@@ -25,6 +26,8 @@ interface RdpState {
   activeTx: Transaction | null;
   /** Asset opened on the asset-detail screen. */
   activeAsset: AssetToken | null;
+  /** Ticket opened on the ticket-detail / ticket-status screens. */
+  activeTicket: Ticket | null;
   /** Home balance visibility toggle. */
   hideBalance: boolean;
   /** Cards tab: full card-number reveal state. */
@@ -55,6 +58,7 @@ interface RdpState {
   openScreen: (s: ScreenId, tx?: Transaction) => void;
   closeScreen: () => void;
   openAsset: (a: AssetToken) => void;
+  openTicket: (t: Ticket, screen?: "ticket-detail" | "ticket-status") => void;
   toggleHideBalance: () => void;
   setCardRevealed: (v: boolean) => void;
   setCardFrozen: (v: boolean | null) => void;
@@ -101,6 +105,7 @@ export const useRdp = create<RdpState>((set, get) => ({
   screen: null,
   activeTx: null,
   activeAsset: null,
+  activeTicket: null,
   hideBalance: false,
   cardRevealed: false,
   cardFrozen: null,
@@ -139,10 +144,14 @@ export const useRdp = create<RdpState>((set, get) => ({
     set({ data });
   },
 
-  setTab: (t) => set({ tab: t, screen: null, activeTx: null, activeAsset: null }),
+  setTab: (t) =>
+    set({ tab: t, screen: null, activeTx: null, activeAsset: null, activeTicket: null }),
   openScreen: (s, tx) => set({ screen: s, activeTx: tx ?? null }),
-  closeScreen: () => set({ screen: null, activeTx: null, activeAsset: null }),
+  closeScreen: () =>
+    set({ screen: null, activeTx: null, activeAsset: null, activeTicket: null }),
   openAsset: (a) => set({ screen: "asset-detail", activeAsset: a, activeTx: null }),
+  openTicket: (t, screen = "ticket-detail") =>
+    set({ screen, activeTicket: t, activeTx: null, activeAsset: null }),
   toggleHideBalance: () => set({ hideBalance: !get().hideBalance }),
   setCardRevealed: (v) => set({ cardRevealed: v }),
   setCardFrozen: (v) => set({ cardFrozen: v }),

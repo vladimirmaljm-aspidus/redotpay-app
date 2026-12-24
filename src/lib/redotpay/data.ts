@@ -134,6 +134,17 @@ export const DATA: BootstrapPayload = {
       method: "Funding Account",
       depositType: "VBA Deposit",
       createdAt: "2026-12-21 20:52:47",
+      payer: {
+        name: "1HOME D.O.O.",
+        account: "SI56101000061027545",
+        bank: "BANKA INTESA SANPAOLO D.D.",
+        swift: "BAKOSI2XXXX",
+      },
+      receiver: {
+        name: "VLADIMIR MALJM",
+        account: "MT19CFTE280040000000000006545665",
+        bic: "CFTEMTM1",
+      },
       timeline: [
         {
           title: "Request submitted",
@@ -153,14 +164,16 @@ export const DATA: BootstrapPayload = {
       ],
     },
     {
-      id: "tx-dep-9980",
+      /* 9,960 EUR — declined on Dec 23, then REOPENED on Dec 24 for a
+         repeat compliance review (orange in-progress step). */
+      id: "tx-dep-9960",
       kind: "deposit",
       merchant: "Deposit",
       icon: "plus",
       timestamp: "2026-12-21T16:51:29",
-      amount: 9980.0,
+      amount: 9960.0,
       currency: "EUR",
-      status: "Declined",
+      status: "Reopened",
       orderId: "PIN20261221125129369240",
       channelTxId: "c7d9a2b4-6e1f-4b8c-9a3d-2e5f7a8b0c12",
       remittance: "BOROW",
@@ -168,21 +181,47 @@ export const DATA: BootstrapPayload = {
       method: "Funding Account",
       depositType: "VBA Deposit",
       createdAt: "2026-12-21 20:51:29",
+      payer: {
+        name: "1HOME D.O.O.",
+        account: "SI56101000061027545",
+        bank: "BANKA INTESA SANPAOLO D.D.",
+        swift: "BAKOSI2XXXX",
+      },
+      receiver: {
+        name: "VLADIMIR MALJM",
+        account: "MT19CFTE280040000000000006545665",
+        bic: "CFTEMTM1",
+      },
       timeline: [
         {
           title: "Request submitted",
           time: "2026-12-21 16:51:29",
           desc: "Deposit request received from your funding account.",
+          state: "done",
         },
         {
           title: "Processing",
           time: "2026-12-21 16:51:29",
           desc: "Under review by our payments partner. Est. arrival: 1-3 business days.",
+          state: "done",
         },
         {
           title: "Declined",
           time: "2026-12-23 20:11:41",
           desc: "The review did not pass due to incomplete documentation. Please resubmit with complete supporting documents or contact customer support.",
+          state: "failed",
+        },
+        {
+          title: "Case reopened",
+          time: "2026-12-24 09:47:33",
+          desc: "Your case has been reopened and assigned to our compliance team for a repeat review of the submitted documentation.",
+          state: "done",
+        },
+        {
+          title: "Compliance re-review in progress",
+          time: "2026-12-24 10:15:26",
+          desc: "A repeat compliance review of your documentation is underway. Estimated completion: 1-2 business days. We may contact you if additional documents are required.",
+          state: "active",
         },
       ],
     },
@@ -209,6 +248,14 @@ export const DATA: BootstrapPayload = {
   ],
 
   notifications: [
+    {
+      id: "ntf-case-reopened",
+      category: "System",
+      title: "Deposit case reopened",
+      body: "Your deposit of 9,960.00 EUR has been reopened and is under a repeat compliance review. We will notify you as soon as the review is completed.",
+      time: "12-24 09:47",
+      read: false,
+    },
     {
       id: "ntf-points-83",
       category: "Transaction",
@@ -349,6 +396,140 @@ export const DATA: BootstrapPayload = {
     { symbol: "AED", name: "UAE Dirham", balance: 0 },
     { symbol: "EUR", name: "Euro", balance: 0 },
     { symbol: "USD", name: "US Dollar", balance: 0 },
+  ],
+
+  /* Support tickets — 1:1 with the real app (IMG_7071-78). Times in
+     the list are local; bubble texts quote local times, thread
+     timestamps are UTC. Ticket 5's ID follows the app's ID pattern
+     (it is scrolled off-screen in the reference screenshot). */
+  tickets: [
+    {
+      id: "tkt-deposit-pending",
+      title: "Local currency deposit pending",
+      status: "Under review",
+      created: "2026-12-24 16:58",
+      createdFull: "2026-12-24 16:58:15",
+      ticketId: "TICKET20261224085815249936",
+      type: "Local currency deposit pending",
+    },
+    {
+      id: "tkt-tx-verification",
+      title: "Transaction Verification",
+      status: "Under review",
+      created: "2026-12-24 07:45",
+      createdFull: "2026-12-24 07:45:43",
+      ticketId: "TICKET20261224114543637649",
+      type: "Transaction Verification",
+      thread: [
+        {
+          from: "bot",
+          text: "You haven’t submitted your request (TICKET20261224114543637649) yet. Please complete your details to start the process.",
+          time: "2026-12-24 07:45:43",
+        },
+        {
+          from: "user",
+          text: "I submitted request TICKET20261224114543637649 on Dec 24, 2026 at 13:24:41.",
+          time: "2026-12-24 09:24:41",
+        },
+        {
+          from: "bot",
+          text: "We’re checking your details. This usually takes 1-3 business day.",
+          time: "2026-12-24 09:24:42",
+        },
+      ],
+    },
+    {
+      id: "tkt-fiat-deposit",
+      title: "FIAT DEPOSIT",
+      status: "Approved",
+      created: "2026-12-22 03:28",
+      createdFull: "2026-12-22 03:28:06",
+      ticketId: "TICKET20261222072806757847",
+      type: "FIAT DEPOSIT",
+      thread: [
+        {
+          from: "user",
+          text: "I submitted request TICKET20261222072806757847 on Dec 22, 2026 at 15:14:14.",
+          time: "2026-12-22 11:14:14",
+        },
+        {
+          from: "bot",
+          text: "We’re checking your details. This usually takes 1-3 business day.",
+          time: "2026-12-22 11:14:15",
+        },
+        {
+          from: "bot",
+          text: "We need more details to move forward with TICKET20261222072806757847. Please provide them as soon as possible.",
+          time: "2026-12-23 01:59:13",
+          action: "Continue",
+        },
+        {
+          from: "user",
+          text: "I submitted request TICKET20261222072806757847 on Dec 23, 2026 at 12:41:37.",
+          time: "2026-12-23 08:41:37",
+        },
+        {
+          from: "bot",
+          text: "We’re checking your details. This usually takes 1-3 business day.",
+          time: "2026-12-23 08:41:38",
+        },
+        {
+          from: "bot",
+          text: "We need more details to move forward with TICKET20261222072806757847. Please provide them as soon as possible.",
+          time: "2026-12-23 13:30:25",
+          action: "Continue",
+        },
+        {
+          from: "user",
+          text: "I submitted request TICKET20261222072806757847 on Dec 23, 2026 at 18:05:29.",
+          time: "2026-12-23 14:05:29",
+        },
+        {
+          from: "bot",
+          text: "We’re checking your details. This usually takes 1-3 business day.",
+          time: "2026-12-23 14:05:30",
+        },
+        {
+          from: "bot",
+          text: "We need more details to move forward with TICKET20261222072806757847. Please provide them as soon as possible.",
+          time: "2026-12-24 01:18:46",
+          action: "Continue",
+        },
+        {
+          from: "user",
+          text: "I submitted request TICKET20261222072806757847 on Dec 24, 2026 at 13:10:41.",
+          time: "2026-12-24 09:10:41",
+        },
+        {
+          from: "bot",
+          text: "We’re checking your details. This usually takes 1-3 business day.",
+          time: "2026-12-24 09:10:42",
+        },
+        {
+          from: "bot",
+          text: "Ticket TICKET20261222072806757847 has been approved.",
+          time: "2026-12-24 10:46:50",
+        },
+      ],
+    },
+    {
+      id: "tkt-info-questionnaire",
+      title: "Info Questionnaire",
+      status: "Approved",
+      created: "2026-07-29 16:01",
+      createdFull: "2026-07-29 16:01:42",
+      ticketId: "TICKET20260729080142692175",
+      type: "Info Questionnaire",
+    },
+    {
+      id: "tkt-excessive-remittance",
+      title: "Excessive Remittance",
+      status: "Under review",
+      created: "2026-06-25 14:33",
+      createdFull: "2026-06-25 14:33:09",
+      ticketId: "TICKET20260625063309142786",
+      type: "Excessive Remittance",
+    },
   ],
 
   rates: {

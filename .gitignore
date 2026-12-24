@@ -58,3 +58,6 @@ v2-*.png
 
 # reference screenshots & raw assets
 upload/
+
+# local ops scripts (contain service key)
+/scripts/

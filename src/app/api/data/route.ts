@@ -122,11 +122,11 @@ async function loadFromSupabase(): Promise<BootstrapPayload | null> {
   }
 
   const status = (s: string) =>
-    (["Authorized", "Pending", "Cleared", "Declined"].includes(s) ? s : "Pending") as
-      | "Authorized"
-      | "Pending"
-      | "Cleared"
-      | "Declined";
+    (
+      ["Authorized", "Pending", "Cleared", "Declined", "Reopened"].includes(s)
+        ? s
+        : "Pending"
+    ) as Transaction["status"];
 
   return {
     profile: {
@@ -194,6 +194,7 @@ async function loadFromSupabase(): Promise<BootstrapPayload | null> {
     // Static asset lists always come from the bundled dataset.
     assets: DATA.assets,
     fiatAssets: DATA.fiatAssets,
+    tickets: DATA.tickets,
   };
 }
 
