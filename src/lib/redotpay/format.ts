@@ -43,12 +43,6 @@ export function fmtFullTime(ts: string): string {
   )}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
 }
 
-/** "2026-12-22 12:53" — list rows on Home drop the seconds
-    (the detail screens keep them, like the real app). */
-export function fmtListTime(ts: string): string {
-  return fmtFullTime(ts).slice(0, 16);
-}
-
 /** "12:53:16" — short time for transaction rows. */
 export function fmtShortTime(ts: string): string {
   const d = new Date(ts.replace(" ", "T"));
@@ -66,11 +60,12 @@ export function fmtDayGroup(ts: string): string {
   });
 }
 
-/** Group transactions by day, newest first. */
-export function groupByDay(
-  txs: { id: string; timestamp: string }[]
-): { day: string; items: typeof txs }[] {
-  const groups: { day: string; items: typeof txs }[] = [];
+/** Group transactions by day, newest first (generic — keeps the
+    full Transaction type through grouping). */
+export function groupByDay<T extends { id: string; timestamp: string }>(
+  txs: T[]
+): { day: string; items: T[] }[] {
+  const groups: { day: string; items: T[] }[] = [];
   for (const tx of txs) {
     const day = fmtDayGroup(tx.timestamp);
     const last = groups[groups.length - 1];

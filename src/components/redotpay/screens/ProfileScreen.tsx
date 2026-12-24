@@ -21,19 +21,13 @@ import { AvatarLion } from "../brand";
    ============================================================ */
 export function ProfileScreen() {
   const data = useRdp((s) => s.data);
-  const showToast = useRdp((s) => s.showToast);
+  const copy = useRdp((s) => s.copy);
+  const openScreen = useRdp((s) => s.openScreen);
 
   if (!data) return null;
   const { profile } = data;
 
-  const copyUid = () => {
-    try {
-      navigator.clipboard.writeText(profile.uid);
-      showToast("UID copied");
-    } catch {
-      showToast("Copy not available");
-    }
-  };
+  const copyUid = () => copy(profile.uid, "UID");
 
   return (
     <div className="rdp-screen-in rdp-page flex min-h-full flex-col">
@@ -52,14 +46,14 @@ export function ProfileScreen() {
           <div className="ml-auto flex items-center gap-2">
             <button
               aria-label="AI assistant"
-              onClick={() => showToast("AI assistant")}
+              onClick={() => openScreen("under-review")}
               className="rdp-circle flex h-9 w-9 items-center justify-center active:opacity-70"
             >
               <Sparkles className="h-[17px] w-[17px] text-[var(--rdp-text)]" strokeWidth={1.8} />
             </button>
             <button
               aria-label="Settings"
-              onClick={() => showToast("Settings")}
+              onClick={() => openScreen("under-review")}
               className="rdp-circle flex h-9 w-9 items-center justify-center active:opacity-70"
             >
               <Settings className="h-[17px] w-[17px] text-[var(--rdp-text)]" strokeWidth={1.8} />
@@ -126,7 +120,7 @@ export function ProfileScreen() {
             </p>
           </div>
           <button
-            onClick={() => showToast("Invite friends, earn rewards")}
+            onClick={() => openScreen("invite")}
             className="shrink-0 rounded-full px-3.5 py-2.5 text-[13px] font-bold text-white active:opacity-85"
             style={{
               background: "linear-gradient(100deg, #F5347F 0%, #FF4D9A 100%)",
@@ -150,7 +144,7 @@ export function ProfileScreen() {
                 {profile.points.toFixed(2)}
               </span>
             }
-            onClick={() => showToast("Points")}
+            onClick={() => openScreen("invite")}
           />
           <ProfileRow
             icon={<Lock className="h-[21px] w-[21px]" strokeWidth={1.8} />}
@@ -163,12 +157,12 @@ export function ProfileScreen() {
                 <span className="h-[15px] w-[5px] rounded-full bg-[var(--rdp-text-3)]" />
               </span>
             }
-            onClick={() => showToast("Security")}
+            onClick={() => openScreen("under-review")}
           />
           <ProfileRow
             icon={<Nfc className="h-[22px] w-[22px]" strokeWidth={1.8} />}
             label="Payment settings"
-            onClick={() => showToast("Payment settings")}
+            onClick={() => openScreen("under-review")}
           />
           <ProfileRow
             icon={
@@ -180,12 +174,12 @@ export function ProfileScreen() {
               </svg>
             }
             label="Community"
-            onClick={() => showToast("Community")}
+            onClick={() => openScreen("under-review")}
           />
           <ProfileRow
             icon={<Share className="h-[21px] w-[21px]" strokeWidth={1.8} />}
             label="Share"
-            onClick={() => showToast("Share RedotPay")}
+            onClick={() => openScreen("invite")}
           />
           <ProfileRow
             icon={<Info className="h-[21px] w-[21px]" strokeWidth={1.8} />}
@@ -198,7 +192,7 @@ export function ProfileScreen() {
                 </span>
               </span>
             }
-            onClick={() => showToast("About RedotPay")}
+            onClick={() => openScreen("under-review")}
           />
         </nav>
       </div>
@@ -221,12 +215,12 @@ function ProfileRow({
   return (
     <button
       onClick={onClick}
-      className="flex w-full items-center gap-4 rdp-hairline-b py-[17px] text-left last:border-b-0 active:opacity-70"
+      className="flex w-full items-center gap-4 border-b border-[var(--rdp-border)] py-[17px] text-left last:border-b-0 active:opacity-70"
     >
       <span className="flex h-6 w-6 items-center justify-center text-[var(--rdp-text)]">
         {icon}
       </span>
-      <span className="flex-1 text-[15.5px] font-medium text-[var(--rdp-text)]">
+      <span className="flex-1 text-[15.5px] font-semibold text-[var(--rdp-text)]">
         {label}
       </span>
       {right}

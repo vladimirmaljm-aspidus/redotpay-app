@@ -41,7 +41,7 @@ export const DATA: BootstrapPayload = {
       timestamp: "2026-12-22T12:53:16",
       amount: -300.0,
       currency: "AED",
-      status: "Cleared",
+      status: "Authorized",
       points: 83.51,
       usdtAmount: -83.5169,
       mcc: "Auto Body Repair Shops",
@@ -89,13 +89,17 @@ export const DATA: BootstrapPayload = {
       method: "Funding Account",
       depositType: "VBA Deposit",
       createdAt: "2026-12-21 20:56:29",
-      senderName: "1HOME D.O.O.",
-      senderAccount: "SI56101000061027545",
-      senderBank: "BANKA INTESA SANPAOLO D.D.",
-      senderBic: "BAKOSI2XXXX",
-      recipientName: "VLADIMIR MALJM",
-      recipientAccount: "MT19CFTE28004000000000006545665",
-      recipientBic: "CFTEMTM1",
+      payer: {
+        name: "1HOME D.O.O.",
+        account: "SI56101000061027545",
+        bank: "BANKA INTESA SANPAOLO D.D.",
+        swift: "BAKOSI2XXXX",
+      },
+      receiver: {
+        name: "VLADIMIR MALJM",
+        account: "MT19CFTE280040000000000006545665",
+        bic: "CFTEMTM1",
+      },
       timeline: [
         {
           title: "Request submitted",
@@ -130,13 +134,6 @@ export const DATA: BootstrapPayload = {
       method: "Funding Account",
       depositType: "VBA Deposit",
       createdAt: "2026-12-21 20:52:47",
-      senderName: "1HOME D.O.O.",
-      senderAccount: "SI56101000061027545",
-      senderBank: "BANKA INTESA SANPAOLO D.D.",
-      senderBic: "BAKOSI2XXXX",
-      recipientName: "VLADIMIR MALJM",
-      recipientAccount: "MT19CFTE28004000000000006545665",
-      recipientBic: "CFTEMTM1",
       timeline: [
         {
           title: "Request submitted",
@@ -156,14 +153,14 @@ export const DATA: BootstrapPayload = {
       ],
     },
     {
-      id: "tx-dep-9960",
+      id: "tx-dep-9980",
       kind: "deposit",
       merchant: "Deposit",
       icon: "plus",
       timestamp: "2026-12-21T16:51:29",
-      amount: 9960.0,
+      amount: 9980.0,
       currency: "EUR",
-      status: "Reopened",
+      status: "Declined",
       orderId: "PIN20261221125129369240",
       channelTxId: "c7d9a2b4-6e1f-4b8c-9a3d-2e5f7a8b0c12",
       remittance: "BOROW",
@@ -171,43 +168,21 @@ export const DATA: BootstrapPayload = {
       method: "Funding Account",
       depositType: "VBA Deposit",
       createdAt: "2026-12-21 20:51:29",
-      senderName: "1HOME D.O.O.",
-      senderAccount: "SI56101000061027545",
-      senderBank: "BANKA INTESA SANPAOLO D.D.",
-      senderBic: "BAKOSI2XXXX",
-      recipientName: "VLADIMIR MALJM",
-      recipientAccount: "MT19CFTE28004000000000006545665",
-      recipientBic: "CFTEMTM1",
       timeline: [
         {
           title: "Request submitted",
           time: "2026-12-21 16:51:29",
           desc: "Deposit request received from your funding account.",
-          state: "done",
         },
         {
           title: "Processing",
           time: "2026-12-21 16:51:29",
           desc: "Under review by our payments partner. Est. arrival: 1-3 business days.",
-          state: "done",
         },
         {
           title: "Declined",
           time: "2026-12-23 20:11:41",
           desc: "The review did not pass due to incomplete documentation. Please resubmit with complete supporting documents or contact customer support.",
-          state: "failed",
-        },
-        {
-          title: "Case reopened",
-          time: "2026-12-24 09:47:33",
-          desc: "Your case has been reopened and assigned to our compliance team for a repeat review of the submitted documentation.",
-          state: "done",
-        },
-        {
-          title: "Compliance re-review in progress",
-          time: "2026-12-24 10:15:26",
-          desc: "A repeat compliance review of your documentation is underway. Estimated completion: 1-2 business days. We may contact you if additional documents are required.",
-          state: "active",
         },
       ],
     },
@@ -235,20 +210,12 @@ export const DATA: BootstrapPayload = {
 
   notifications: [
     {
-      id: "ntf-case-reopened",
-      category: "System",
-      title: "Deposit case reopened",
-      body: "Your deposit of 9,960.00 EUR has been reopened and is under a repeat compliance review. We will notify you as soon as the review is completed.",
-      time: "12-24 09:47",
-      read: false,
-    },
-    {
       id: "ntf-points-83",
       category: "Transaction",
       title: "Points arrived: 83.51",
       body: "Congratulations! Your card transaction has been successfully settled, and the reward points have been credited to your account.",
       time: "12-22 12:53",
-      read: true,
+      read: false,
     },
     {
       id: "ntf-tx-carguru",
@@ -256,7 +223,7 @@ export const DATA: BootstrapPayload = {
       title: "Transaction successful",
       body: "Card 7867 transaction successful · 800 Carguru Mobile 300.00AED",
       time: "12-22 12:53",
-      read: true,
+      read: false,
     },
     {
       id: "ntf-points-12",
@@ -292,10 +259,111 @@ export const DATA: BootstrapPayload = {
     },
   ],
 
+  /* Full asset list — exactly like the real app's Assets tab: every
+     supported token is visible even with a 0 balance. Prices match
+     the Trade tab pairs (BTC/ETH/SOL/USDT); the rest are demo values. */
+  assets: [
+    {
+      symbol: "USDT",
+      name: "TetherUS",
+      network: "Tron (TRC20)",
+      balance: 91.83,
+      priceUsdt: 1,
+      change24h: "+0.12%",
+    },
+    {
+      symbol: "BTC",
+      name: "Bitcoin",
+      network: "Bitcoin",
+      balance: 0,
+      priceUsdt: 96412.5,
+      change24h: "-1.24%",
+    },
+    {
+      symbol: "ETH",
+      name: "Ethereum",
+      network: "Ethereum (ERC20)",
+      balance: 0,
+      priceUsdt: 3318.2,
+      change24h: "+2.06%",
+    },
+    {
+      symbol: "USDC",
+      name: "USD Coin",
+      network: "Ethereum (ERC20)",
+      balance: 0,
+      priceUsdt: 1.0001,
+      change24h: "+0.01%",
+    },
+    {
+      symbol: "SOL",
+      name: "Solana",
+      network: "Solana",
+      balance: 0,
+      priceUsdt: 214.38,
+      change24h: "+4.51%",
+    },
+    {
+      symbol: "XRP",
+      name: "XRP",
+      network: "XRP Ledger",
+      balance: 0,
+      priceUsdt: 2.4117,
+      change24h: "+1.85%",
+    },
+    {
+      symbol: "BNB",
+      name: "BNB",
+      network: "BNB Smart Chain (BEP20)",
+      balance: 0,
+      priceUsdt: 692.4,
+      change24h: "-0.62%",
+    },
+    {
+      symbol: "DOGE",
+      name: "Dogecoin",
+      network: "Dogecoin",
+      balance: 0,
+      priceUsdt: 0.3193,
+      change24h: "+3.42%",
+    },
+    {
+      symbol: "TRX",
+      name: "TRON",
+      network: "Tron (TRC20)",
+      balance: 0,
+      priceUsdt: 0.2583,
+      change24h: "+0.88%",
+    },
+    {
+      symbol: "LTC",
+      name: "Litecoin",
+      network: "Litecoin",
+      balance: 0,
+      priceUsdt: 104.85,
+      change24h: "-0.37%",
+    },
+  ],
+
+  fiatAssets: [
+    { symbol: "AED", name: "UAE Dirham", balance: 0 },
+    { symbol: "EUR", name: "Euro", balance: 0 },
+    { symbol: "USD", name: "US Dollar", balance: 0 },
+  ],
+
   rates: {
     usdtAed: 3.6625,
     swapFeeUsdt: 11.236,
     swapNotional: 100000,
+    /* Units of fiat per 1 USDT — AED is the real app rate; the rest
+       are demo cross-rates for the cash-out currency picker. */
+    fiatPerUsdt: {
+      AED: 3.6625,
+      USD: 0.9973,
+      EUR: 0.918,
+      GBP: 0.7865,
+      SAR: 3.741,
+    },
   },
 };
 

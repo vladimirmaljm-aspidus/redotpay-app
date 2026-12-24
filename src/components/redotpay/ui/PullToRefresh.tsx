@@ -5,26 +5,21 @@ import { cn } from "@/lib/utils";
 
 /* ============================================================
    Pull-to-refresh — the RedotPay loader from the original app.
-
-   The indicator is the STANDALONE RedotPay letterform ("R" mark,
-   no box). The letter starts in a vivid amber and the brand red
-   FILLS IT UP from the bottom, like liquid rising inside the
-   glyph:
-     • while pulling — the red level follows the finger progress
-     • while loading — the fill runs in a loop (fill → hold →
-       fade → refill) until the data arrives
-   Nothing rotates and there is no circular sweep — the letter
-   itself fills, exactly like the reference app.
+   Dragging the page down reveals the small rounded-square brand
+   mark. It sits GRAY and fills with brand red in a circular
+   (clockwise, from 12 o'clock) sweep:
+     • while pulling  — the sweep follows the finger progress
+     • while loading  — the sweep loops (gray → red → fade → again)
+   The mark itself never rotates; only the red fill travels
+   around it, exactly like the reference app.
    ============================================================ */
 
 const THRESHOLD = 70; // indicator px needed to trigger the refresh
 const MAX_PULL = 110; // hard cap on indicator travel
 const DAMPING = 0.6; // finger travel → indicator travel
-const MIN_LOAD_MS = 1500; // keep the mark looping at least one full fill cycle
-const MARK = 30; // letter size in px
-const FILL_LOOP_MS = 1250; // one amber → red fill cycle while loading
-const R_BASE = "#F29900"; // vivid start color (brand amber)
-const R_RED = "#EB0028"; // fill color (brand red)
+const MIN_LOAD_MS = 1250; // keep the mark looping at least one full fill cycle
+const LOOP_MS = 1250; // one gray → red fill revolution
+const MARK = 28; // mark size in px
 
 export function PullToRefresh({
   onRefresh,
@@ -41,6 +36,8 @@ export function PullToRefresh({
   const [pull, setPull] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
   const [settling, setSettling] = useState(false);
+  const [sweep, setSweep] = useState(0); // red fill angle, 0–360deg
+  const [fade, setFade] = useState(1); // red-layer opacity (cycle reset)
 
   const scroller = useRef<HTMLDivElement>(null);
   const gesture = useRef({ startY: 0, tracking: false, engaged: false });
@@ -53,6 +50,23 @@ export function PullToRefresh({
   useEffect(() => {
     onRefreshRef.current = onRefresh;
   }, [onRefresh]);
+
+  /* Loading loop — the red fill sweeps around the gray mark:
+     0° → 360° (ease-out), quick fade, then it starts over. */
+  useEffect(() => {
+    if (!refreshing) return;
+    let raf = 0;
+    const t0 = performance.now();
+    const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
+    const tick = (now: number) => {
+      const t = ((now - t0) % LOOP_MS) / LOOP_MS;
+      setSweep(360 * easeOut(t));
+      setFade(t > 0.86 ? Math.max(0, (1 - t) / 0.14) : 1);
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [refreshing]);
 
   useEffect(() => {
     const el = scroller.current;
@@ -83,6 +97,8 @@ export function PullToRefresh({
       }
       refreshingRef.current = false;
       setRefreshing(false);
+      setSweep(0);
+      setFade(1);
       apply(0);
     };
 
@@ -148,6 +164,10 @@ export function PullToRefresh({
   }, []);
 
   const progress = Math.min(pull / THRESHOLD, 1);
+  // finger-driven sweep while pulling; the loop drives it while loading
+  const angle = refreshing ? sweep : progress * 360;
+  const redOpacity = refreshing ? fade : 1;
+  const mask = `conic-gradient(from 0deg, #000 0deg, #000 ${angle}deg, transparent ${angle}deg)`;
 
   return (
     <div
@@ -157,7 +177,7 @@ export function PullToRefresh({
         className
       )}
     >
-      {/* ---------- Indicator: the standalone R letter, amber → red fill ---------- */}
+      {/* ---------- Indicator: the RedotPay mark, gray → red fill ---------- */}
       <div
         aria-hidden="true"
         className="flex shrink-0 items-end justify-center overflow-hidden"
@@ -181,27 +201,34 @@ export function PullToRefresh({
             className="relative block select-none"
             style={{ width: MARK, height: MARK }}
           >
-            {/* base — the whole letter in vivid amber (unfilled state) */}
-            <span
-              className="rdp-r-glyph absolute inset-0 block"
-              style={{ background: R_BASE }}
+            {/* base — the brand mark in neutral gray (unfilled state) */}
+            <img
+              src="/brand/p-mark.png"
+              alt=""
+              width={MARK}
+              height={MARK}
+              draggable={false}
+              className="absolute inset-0 h-full w-full"
+              style={{ filter: "grayscale(1) brightness(2.6)" }}
             />
-            {/* fill — the brand red rising from the bottom of the letter */}
+            {/* fill — the red mark revealed by the circular sweep */}
             <span
-              className={cn(
-                "rdp-r-glyph absolute inset-0 block",
-                refreshing && "rdp-r-fill-loop"
-              )}
+              className="absolute inset-0 block"
               style={{
-                background: R_RED,
-                // while pulling, the red level follows the finger;
-                // while loading the keyframe loop drives it instead
-                clipPath: refreshing
-                  ? undefined
-                  : `inset(${(1 - progress) * 100}% 0 0 0)`,
-                opacity: progress < 0.02 ? 0 : 1,
+                opacity: angle < 2 ? 0 : redOpacity,
+                WebkitMaskImage: mask,
+                maskImage: mask,
               }}
-            />
+            >
+              <img
+                src="/brand/p-mark.png"
+                alt=""
+                width={MARK}
+                height={MARK}
+                draggable={false}
+                className="h-full w-full select-none"
+              />
+            </span>
           </span>
         </div>
       </div>

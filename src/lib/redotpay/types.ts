@@ -2,12 +2,7 @@
    RedotPay — domain types
    ============================================================ */
 
-export type TxStatus =
-  | "Authorized"
-  | "Pending"
-  | "Cleared"
-  | "Declined"
-  | "Reopened";
+export type TxStatus = "Authorized" | "Pending" | "Cleared" | "Declined";
 export type TxKind = "card" | "deposit";
 export type TxIcon = "car" | "taxi" | "store" | "plus" | "building";
 
@@ -40,24 +35,11 @@ export interface Transaction {
   depositType?: string;
   /** created_at shown on the deposit Details tab (UTC-based). */
   createdAt?: string;
-  /** Sender bank block (Details tab), as shown by the real app. */
-  senderName?: string;
-  senderAccount?: string;
-  senderBank?: string;
-  senderBic?: string;
-  /** Recipient (personal funding account) block (Details tab). */
-  recipientName?: string;
-  recipientAccount?: string;
-  recipientBic?: string;
-  /** Status timeline for deposits. `state` drives the step marker:
-   *  done = green check, failed = red X, active = orange pulsing dot.
-   *  Omitted → derived (last step of a Declined deposit = failed). */
-  timeline?: {
-    title: string;
-    time: string;
-    desc: string;
-    state?: "done" | "failed" | "active";
-  }[];
+  /** Payer / receiver blocks shown at the bottom of the Details tab. */
+  payer?: { name: string; account: string; bank?: string; swift?: string };
+  receiver?: { name: string; account: string; bic?: string };
+  /** Status timeline for deposits. */
+  timeline?: { title: string; time: string; desc: string }[];
 }
 
 export interface Recipient {
@@ -106,6 +88,29 @@ export interface Profile {
   appVersion: string;
 }
 
+export type FiatCode = "AED" | "USD" | "EUR" | "GBP" | "SAR";
+
+/** One crypto asset row in the Assets tab (balance may be 0). */
+export interface AssetToken {
+  symbol: string; // "USDT", "BTC", ...
+  name: string; // "TetherUS", "Bitcoin", ...
+  /** Network label under the symbol on detail pages. */
+  network: string;
+  /** Demo balance (only USDT is funded in the reference app). */
+  balance: number;
+  /** Demo price in USDT (matches the Trade tab pairs). */
+  priceUsdt: number;
+  /** 24h change, e.g. "+0.12%" (matches the Trade tab pairs). */
+  change24h: string;
+}
+
+/** One fiat balance row in the Assets > Fiat tab. */
+export interface FiatAsset {
+  symbol: FiatCode;
+  name: string;
+  balance: number;
+}
+
 export interface ExchangeRates {
   /** 1 USDT in AED. */
   usdtAed: number;
@@ -113,6 +118,8 @@ export interface ExchangeRates {
   swapFeeUsdt: number;
   /** Demo swap notional. */
   swapNotional: number;
+  /** Units of fiat per 1 USDT — used by the cash-out currency picker. */
+  fiatPerUsdt: Record<FiatCode, number>;
 }
 
 export interface BootstrapPayload {
@@ -122,6 +129,10 @@ export interface BootstrapPayload {
   recipients: Recipient[];
   notifications: NotificationItem[];
   rates: ExchangeRates;
+  /** Crypto asset list (Assets tab, Crypto). */
+  assets: AssetToken[];
+  /** Fiat asset list (Assets tab, Fiat). */
+  fiatAssets: FiatAsset[];
 }
 
 export type TabId = "home" | "cards" | "recipients" | "assets" | "trade";
@@ -137,4 +148,7 @@ export type ScreenId =
   | "scan"
   | "more"
   | "deposit"
-  | "profile";
+  | "profile"
+  | "invite"
+  | "asset-detail"
+  | "bank-transfer";

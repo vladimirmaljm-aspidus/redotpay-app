@@ -1,24 +1,26 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, Plus, X } from "lucide-react";
-import { CircleHelp } from "lucide-react";
+import { Check, Copy, X, Plus, CircleHelp, ArrowLeft } from "lucide-react";
 import { useRdp } from "@/lib/redotpay/store";
 import { fmtAmount } from "@/lib/redotpay/format";
 import { statusColor } from "../brand";
-import { ScreenHeader } from "../ScreenHeader";
 import { cn } from "@/lib/utils";
 
 /* ============================================================
-   Deposit detail — geometry sampled 1:1 from the real app
-   (iPhone screenshots IMG_7049/50/51, 3x scale, divided by 3):
-   hero circle 57px, amount ~30px, segmented control 37px with a
-   white active capsule, timeline circles 20px, 1px connector
-   with 11px gaps, Details tab with Sender/Recipient blocks.
+   Deposit details — pixel-matched to IMG_7049/7050/7051:
+   • '+' hero circle 41px on #19191A
+   • gray regular title, 30px bold amount, orange status
+   • one JOINED Status/Details segmented control (dark
+     container + inset sliding white pill — not two buttons)
+   • timeline: 20px teal #00BE98 checks, SOLID #565763
+     connector with gaps above/below each circle
+   • Details rows: no dividers, spacing only (like original)
    ============================================================ */
 
 export function DepositDetailScreen() {
   const tx = useRdp((s) => s.activeTx);
+  const closeScreen = useRdp((s) => s.closeScreen);
   const showToast = useRdp((s) => s.showToast);
   const [tab, setTab] = useState<"status" | "details">("status");
 
@@ -39,145 +41,119 @@ export function DepositDetailScreen() {
 
   return (
     <div className="rdp-screen-in rdp-page flex min-h-full flex-col">
-      <ScreenHeader
-        title=""
-        actions={
+      {/* ---------- Top bar: back + help (outline circle) ---------- */}
+      <header className="safe-top sticky top-0 z-30 rdp-header">
+        <div className="flex h-[52px] items-center px-4">
+          <button
+            onClick={closeScreen}
+            aria-label="Back"
+            className="flex h-10 w-10 items-center justify-center rounded-full active:bg-[var(--rdp-divider)]"
+          >
+            <ArrowLeft
+              className="h-[22px] w-[22px] text-[var(--rdp-text)]"
+              strokeWidth={2.5}
+            />
+          </button>
           <button
             onClick={() => showToast("Help center")}
             aria-label="Help"
-            className="rdp-help-btn flex h-8 w-8 items-center justify-center active:opacity-70"
+            className="ml-auto flex h-[30px] w-[30px] items-center justify-center rounded-full border-[1.5px] border-[var(--rdp-tx-sub)] active:opacity-70"
           >
             <CircleHelp
-              className="h-[22px] w-[22px] text-[var(--rdp-text)]"
+              className="h-[19px] w-[19px] text-[var(--rdp-text)]"
               strokeWidth={1.6}
             />
           </button>
-        }
-      />
+        </div>
+      </header>
 
       <div className="flex-1 px-4 pb-32">
         {/* ---------- Hero ---------- */}
-        <section className="flex flex-col items-center pt-[2px]">
-          <span className="flex h-[57px] w-[57px] items-center justify-center rounded-full bg-[var(--rdp-dep-circle)]">
-            <Plus
-              className="h-5 w-5 text-[var(--rdp-text)]"
-              strokeWidth={2}
-            />
+        <section className="flex flex-col items-center gap-2 border-b border-[var(--rdp-divider-solid)] pb-6 pt-3">
+          <span className="flex h-[41px] w-[41px] items-center justify-center rounded-full bg-[var(--rdp-surface-2)]">
+            <Plus className="h-[20px] w-[20px] text-[var(--rdp-text)]" strokeWidth={1.6} />
           </span>
-          <h1 className="mt-[8px] text-[15px] text-[var(--rdp-timeline-text)]">
+          <h1 className="text-[15px] font-normal text-[var(--rdp-text-soft)]">
             Deposit details
           </h1>
-          <p className="mt-[10px] text-[30px] font-bold leading-9 tracking-tight text-[var(--rdp-text)]">
+          <p className="text-[30px] font-bold tracking-tight text-[var(--rdp-text)]">
             {fmtAmount(tx.amount)} {tx.currency}
           </p>
-          <p className={cn("mt-[8px] text-[15px]", statusColor(displayStatus))}>
+          <p className={cn("text-[14px] font-normal", statusColor(displayStatus))}>
             {displayStatus}
           </p>
         </section>
 
-        {/* ---------- Hairline + segmented control ---------- */}
-        <div className="mt-[26px] h-px bg-[var(--rdp-dep-divider)]" />
-        <div className="mt-[26px] flex h-[37px] rounded-full bg-[var(--rdp-seg-track)] p-[2px]">
+        {/* ---------- Status / Details — ONE joined segmented control
+             (dark container, inset sliding white pill — 1:1) ---------- */}
+        <div className="my-4 rdp-segment" data-active={tab === "status" ? "left" : "right"} role="tablist">
+          <span className="rdp-segment-indicator" aria-hidden="true" />
           <button
+            role="tab"
+            aria-selected={tab === "status"}
+            className="rdp-segment-btn"
+            data-on={tab === "status"}
             onClick={() => setTab("status")}
-            className={cn(
-              "flex h-[33px] flex-1 items-center justify-center rounded-full",
-              tab === "status" && "rdp-seg-active"
-            )}
           >
-            <span
-              className={cn(
-                "text-[14px] font-medium leading-5",
-                tab === "status"
-                  ? "text-[#0a0a0a]"
-                  : "text-[var(--rdp-seg-inactive)]"
-              )}
-            >
-              Status
-            </span>
+            Status
           </button>
           <button
+            role="tab"
+            aria-selected={tab === "details"}
+            className="rdp-segment-btn"
+            data-on={tab === "details"}
             onClick={() => setTab("details")}
-            className={cn(
-              "flex h-[33px] flex-1 items-center justify-center rounded-full",
-              tab === "details" && "rdp-seg-active"
-            )}
           >
-            <span
-              className={cn(
-                "text-[14px] font-medium leading-5",
-                tab === "details"
-                  ? "text-[#0a0a0a]"
-                  : "text-[var(--rdp-seg-inactive)]"
-              )}
-            >
-              Details
-            </span>
+            Details
           </button>
         </div>
 
         {tab === "status" ? (
-          /* ---------- Timeline ----------
-             Each step carries a state: done (green check), failed
-             (red X) or active (orange pulsing dot — review running).
-             Steps without an explicit state fall back to the legacy
-             rule: the final step of a Declined deposit = failed. */
-          <section className="ml-[3px] mt-[19px] flex flex-col">
+          /* ---------- Timeline (solid connector, gaps at circles) ---------- */
+          <section className="flex flex-col">
             {(tx.timeline ?? []).map((step, i) => {
               const last = i === (tx.timeline?.length ?? 0) - 1;
-              const state =
-                step.state ??
-                (tx.status === "Declined" && last ? "failed" : "done");
+              // the final "Declined" step renders as a red X
+              const declined = tx.status === "Declined" && last;
               return (
-                <div key={step.title} className="flex gap-[12px]">
+                <div key={step.title} className="flex gap-[14px]">
                   <div className="flex flex-col items-center">
-                    {state === "active" ? (
-                      <span className="rdp-step-active flex h-5 w-5 shrink-0 items-center justify-center rounded-full">
-                        <span className="rdp-step-dot" />
-                      </span>
-                    ) : (
-                      <span
-                        className={cn(
-                          "flex h-5 w-5 shrink-0 items-center justify-center rounded-full",
-                          state === "failed"
-                            ? "bg-[var(--rdp-red)]"
-                            : "bg-[var(--rdp-green)]"
-                        )}
-                      >
-                        {state === "failed" ? (
-                          <X
-                            className="h-[11px] w-[11px] text-white"
-                            strokeWidth={3}
-                          />
-                        ) : (
-                          <Check
-                            className="h-[11px] w-[11px] text-white"
-                            strokeWidth={3}
-                          />
-                        )}
-                      </span>
-                    )}
+                    <span
+                      className={cn(
+                        "flex h-[20px] w-[20px] shrink-0 items-center justify-center rounded-full",
+                        declined ? "bg-[#EB0028]" : "bg-[var(--rdp-green)]"
+                      )}
+                    >
+                      {declined ? (
+                        <X className="h-[11px] w-[11px] text-white" strokeWidth={3.5} />
+                      ) : (
+                        <Check className="h-[11px] w-[11px] text-white" strokeWidth={3.5} />
+                      )}
+                    </span>
+                    {/* SOLID gray connector — starts 10px below the circle,
+                        ends 10px above the next one (pixel-measured) */}
                     {!last && (
-                      <span className="my-[11px] w-px flex-1 bg-[var(--rdp-timeline-line)]" />
+                      <span
+                        aria-hidden
+                        className="rdp-timeline-line my-[10px] min-h-[16px] flex-1"
+                      />
                     )}
                   </div>
-                  <div className={cn("flex-1", !last && "pb-[26px]")}>
+                  <div className={cn("flex-1", !last && "pb-[40px]")}>
                     <p
                       className={cn(
-                        "text-[16px] font-semibold leading-[21px]",
-                        state === "failed"
+                        "text-[16px] font-semibold",
+                        declined
                           ? "text-[var(--rdp-red)]"
-                          : state === "active"
-                            ? "text-[var(--rdp-orange)]"
-                            : "text-[var(--rdp-text)]"
+                          : "text-[var(--rdp-text)]"
                       )}
                     >
                       {step.title}
                     </p>
-                    <p className="mt-[10px] text-[12px] leading-4 text-[var(--rdp-timeline-text)]">
+                    <p className="mt-[6px] text-[13px] font-normal text-[var(--rdp-text-soft)]">
                       {step.time}
                     </p>
-                    <p className="mt-[8px] text-[13.5px] leading-[20px] text-[var(--rdp-timeline-text)]">
+                    <p className="mt-[7px] text-[13px] leading-[1.45] text-[var(--rdp-text-soft)]">
                       {step.desc}
                     </p>
                   </div>
@@ -186,73 +162,93 @@ export function DepositDetailScreen() {
             })}
           </section>
         ) : (
-          /* ---------- Details (structure mirrors the real app:
-             plain rows first, then Sender / Recipient blocks) ---------- */
-          <section className="mt-[2px] flex flex-col">
+          /* Details (no dividers — spacing only) */
+          <section className="flex flex-col gap-[26px]">
             <div>
-              <KVRow label="Type" value={tx.depositType ?? "—"} />
-              <KVRow label="Method" value={tx.method ?? "—"} />
-              {tx.orderId && (
+              <h2 className="pb-[10px] text-[17px] font-bold text-[var(--rdp-text)]">
+                Funding summary
+              </h2>
+              <div className="flex flex-col gap-[14px]">
                 <KVRow
-                  label="Order ID"
-                  value={tx.orderId}
-                  copyable
-                  onCopy={() => copy("Order ID", tx.orderId!)}
+                  label="Deposit amount"
+                  value={`${tx.amount.toLocaleString("en-US", {
+                    minimumFractionDigits: 2,
+                  })} ${tx.currency}`}
                 />
-              )}
-              {tx.channelTxId && (
                 <KVRow
-                  label="Channel Tx ID"
-                  value={tx.channelTxId}
-                  copyable
-                  onCopy={() => copy("Channel Tx ID", tx.channelTxId!)}
+                  label="Platform fee"
+                  value={`${(tx.platformFee ?? 0).toLocaleString("en-US", {
+                    minimumFractionDigits: 2,
+                  })} ${tx.currency}`}
                 />
-              )}
-              <KVRow label="Remittance" value={tx.remittance ?? "—"} />
-              <KVRow label="Created at" value={tx.createdAt ?? "—"} />
-              <KVRow label="Status" value={displayStatus} />
+              </div>
             </div>
 
-            {tx.senderName && (
+            <div>
+              <h2 className="pb-[10px] text-[17px] font-bold text-[var(--rdp-text)]">
+                Transaction details
+              </h2>
+              <div className="flex flex-col gap-[14px]">
+                <KVRow label="Type" value={tx.depositType ?? "—"} />
+                <KVRow label="Method" value={tx.method ?? "—"} />
+                {tx.orderId && (
+                  <KVRow
+                    label="Order ID"
+                    value={tx.orderId}
+                    copyable
+                    onCopy={() => copy("Order ID", tx.orderId!)}
+                  />
+                )}
+                {tx.channelTxId && (
+                  <KVRow
+                    label="Channel Tx ID"
+                    value={tx.channelTxId}
+                    copyable
+                    onCopy={() => copy("Channel Tx ID", tx.channelTxId!)}
+                  />
+                )}
+                <KVRow label="Remittance" value={tx.remittance ?? "—"} />
+                <KVRow label="Created at" value={tx.createdAt ?? "—"} />
+                {/* Status value renders white in the details list
+                    (pixel-verified on IMG_7050) — only the hero is orange */}
+                <KVRow label="Status" value={displayStatus} />
+              </div>
+            </div>
+
+            {/* ---------- Sender / recipient (labels per IMG_7051) ---------- */}
+            {tx.payer && (
               <div>
-                <h2 className="mt-[30px] pb-[6px] text-[17px] font-semibold text-[var(--rdp-text)]">
+                <h2 className="pb-[10px] text-[17px] font-bold text-[var(--rdp-text)]">
                   Sender
                 </h2>
-                <KVRow label="Sender name" value={tx.senderName} />
-                {tx.senderAccount && (
+                <div className="flex flex-col gap-[14px]">
+                  <KVRow label="Sender name" value={tx.payer.name} />
                   <KVRow
                     label="Bank account"
-                    value={tx.senderAccount}
+                    value={tx.payer.account}
                     copyable
-                    onCopy={() => copy("Bank account", tx.senderAccount!)}
+                    onCopy={() => copy("Bank account", tx.payer!.account)}
                   />
-                )}
-                {tx.senderBank && (
-                  <KVRow label="Bank name" value={tx.senderBank} />
-                )}
-                {tx.senderBic && <KVRow label="BIC / SWIFT" value={tx.senderBic} />}
+                  {tx.payer.bank && <KVRow label="Bank name" value={tx.payer.bank} />}
+                  {tx.payer.swift && <KVRow label="BIC / SWIFT" value={tx.payer.swift} />}
+                </div>
               </div>
             )}
-
-            {tx.recipientName && (
+            {tx.receiver && (
               <div>
-                <h2 className="mt-[30px] pb-[6px] text-[17px] font-semibold text-[var(--rdp-text)]">
+                <h2 className="pb-[10px] text-[17px] font-bold text-[var(--rdp-text)]">
                   Recipient
                 </h2>
-                <KVRow label="Account name" value={tx.recipientName} />
-                {tx.recipientAccount && (
+                <div className="flex flex-col gap-[14px]">
+                  <KVRow label="Account name" value={tx.receiver.name} />
                   <KVRow
                     label="Account number"
-                    value={tx.recipientAccount}
+                    value={tx.receiver.account}
                     copyable
-                    onCopy={() =>
-                      copy("Account number", tx.recipientAccount!)
-                    }
+                    onCopy={() => copy("Account number", tx.receiver!.account)}
                   />
-                )}
-                {tx.recipientBic && (
-                  <KVRow label="BIC" value={tx.recipientBic} />
-                )}
+                  {tx.receiver.bic && <KVRow label="BIC" value={tx.receiver.bic} />}
+                </div>
               </div>
             )}
           </section>
@@ -276,13 +272,13 @@ function KVRow({
   valueClass?: string;
 }) {
   return (
-    <div className="flex items-start justify-between gap-4 py-3">
-      <span className="shrink-0 text-[14px] leading-[20px] text-[var(--rdp-kv-label)]">
+    <div className="flex items-start justify-between gap-4 py-[3px]">
+      <span className="shrink-0 text-[13.5px] font-normal text-[var(--rdp-text-2)]">
         {label}
       </span>
       <span
         className={cn(
-          "flex min-w-0 items-center gap-1.5 break-all text-right text-[14px] font-medium leading-[20px] text-[var(--rdp-text)]",
+          "flex min-w-0 items-center gap-1.5 break-all text-right text-[13.5px] font-normal text-[var(--rdp-text)]",
           valueClass
         )}
       >
@@ -293,10 +289,7 @@ function KVRow({
             aria-label={`Copy ${label}`}
             className="shrink-0 active:opacity-60"
           >
-            <Copy
-              className="h-3.5 w-3.5 text-[var(--rdp-timeline-text)]"
-              strokeWidth={2}
-            />
+            <Copy className="h-4 w-4 text-[var(--rdp-text)]" strokeWidth={1.8} />
           </button>
         )}
       </span>

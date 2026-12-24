@@ -1,7 +1,7 @@
 // RedotPay — Service Worker
 // Caches the app shell for offline use and installability.
 
-const CACHE_VERSION = "redotpay-v8";
+const CACHE_VERSION = "redotpay-v6";
 const APP_SHELL = [
   "/",
   "/manifest.webmanifest",
@@ -14,8 +14,6 @@ const APP_SHELL = [
   "/brand/wordmark-white.png",
   "/brand/avatar-lion.png",
   "/brand/avatar-bear.png",
-  "/brand/r-glyph.png",
-  "/brand/usdt.png",
 ];
 
 self.addEventListener("install", (event) => {

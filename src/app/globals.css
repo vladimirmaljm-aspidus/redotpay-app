@@ -31,17 +31,17 @@
 
   /* ============================================================
      RedotPay design tokens — LIGHT theme (default, daytime)
-     Pixel-sampled from live app screenshots (Dec 24 session):
+     Extracted 1:1 from the official app store screenshots:
      white canvas, #F2F2F4 circles, black filled icons,
-     light-gray Deposit pill, red signature accent #D72E33.
+     black primary CTAs, red signature accent.
      ============================================================ */
   --rdp-bg: #ffffff;            /* white canvas */
   --rdp-surface: #f2f2f4;       /* light gray circles, buttons, tiles */
   --rdp-surface-2: #e9e9ee;     /* pressed / embedded surface */
-  --rdp-red: #f53f3f;           /* "Declined" status red */
+  --rdp-red: #eb0028;           /* signature red */
   --rdp-red-dark: #c60020;
   --rdp-text: #0a0a0a;          /* primary (near black) */
-  --rdp-text-2: #7b8089;        /* secondary gray (sampled: timestamps, sub-lines) */
+  --rdp-text-2: #8e8e93;        /* secondary gray */
   --rdp-text-3: #c4c4ca;        /* tertiary / placeholder */
   --rdp-border: rgba(0, 0, 0, 0.08);
   --rdp-divider: rgba(0, 0, 0, 0.08);
@@ -57,45 +57,48 @@
   --rdp-chip-active-bg: #0a0a0a;
   --rdp-chip-active-fg: #ffffff;
   --rdp-orange: #f29900;
-  --rdp-green: #55bb9a;         /* teal-green "Cleared" (sampled from live app) */
+  --rdp-green: #00a184;         /* teal for white bg */
+  /* --- pixel-sampled extras (real app, dark) --- */
+  --rdp-tx-circle: #f2f2f4;
+  --rdp-tx-sub: #8e8e93;
+  --rdp-text-soft: #6e6e73;
+  --rdp-divider-solid: #e5e5ea;
+  --rdp-timeline-line: #c2c2c8;
+  --rdp-seg-bg: #e9e9ee;
+  --rdp-seg-indicator: #ffffff;
+  --rdp-seg-fg: #0a0a0a;
+  --rdp-seg-idle: #6e6e73;
+  --rdp-header-circle: #f2f2f4;
+  --rdp-bell-bg: #e9e9ee;
   --rdp-card: #7b85d6;
-  --rdp-usdt: #009090;
+  --rdp-usdt: #26a17b;
   --rdp-shadow-nav: 0 6px 24px rgba(0, 0, 0, 0.10), 0 1px 4px rgba(0, 0, 0, 0.06);
   --rdp-shadow-float: 0 8px 28px rgba(0, 0, 0, 0.14);
-  --rdp-scan-red: #d72e33;       /* Scan circle (light, sampled) */
-  --rdp-btn-deposit-bg: #f6f6f8;  /* Deposit pill next to balance (light gray) */
-  --rdp-btn-deposit-fg: #0a0a0a;
-  --rdp-widget-inset: #f2f2f4;   /* send-widget inset rows */
-  --rdp-seg-bg: #f2f2f4;         /* (legacy) segmented track — kept for reference */
-  --rdp-seg-track: #f2f2f4;      /* Status/Details segmented track (light) */
-  --rdp-seg-inactive: #8e8e93;   /* inactive segment label */
-  --rdp-seg-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 1px rgba(0, 0, 0, 0.04);
-  --rdp-dep-circle: #f2f2f4;     /* deposit hero "+" circle */
-  --rdp-dep-divider: #e5e5e5;    /* hairline between hero and segmented control */
-  --rdp-kv-label: #8e8e93;       /* Details tab row labels */
-  --rdp-timeline-text: #8e8e93;  /* deposit timeline time + description */
-  --rdp-timeline-line: #b0b0b5;  /* deposit timeline connector (visible hairline) */
+  --rdp-scan-red: #c60020;       /* Scan circle (real app, slightly deep red) */
+  --rdp-btn-deposit-bg: #0a0a0a; /* Deposit pill next to balance */
+  --rdp-btn-deposit-fg: #ffffff;
+  --rdp-widget-inset: #e9e9ee;   /* send-widget inset rows (light) */
 }
 
 /* ============================================================
-   DARK theme (nighttime) — values sampled from the live app
+   DARK theme (nighttime) — original dark values
    ============================================================ */
 .dark {
   --rdp-bg: #000000;            /* pure black canvas */
-  --rdp-surface: #2c2c2e;       /* action circles (sampled from real app) */
-  --rdp-surface-2: #1c1c1e;     /* cards / inset tiles / hero circles */
-  --rdp-red: #f53f3f;
+  --rdp-surface: #232324;       /* action circles (sampled from real app) */
+  --rdp-surface-2: #1c1c1e;     /* cards / inset tiles */
+  --rdp-red: #eb0028;
   --rdp-red-dark: #c60020;
   --rdp-text: #ffffff;
-  --rdp-text-2: #7a818a;        /* secondary gray (sampled) */
+  --rdp-text-2: #8e8e93;
   --rdp-text-3: #48484a;
   --rdp-border: rgba(255, 255, 255, 0.07);
   --rdp-divider: rgba(255, 255, 255, 0.07);
   --rdp-nav-bg: rgba(20, 20, 21, 0.82); /* frosted dark glass (real app) */
   --rdp-nav-border: rgba(255, 255, 255, 0.08);
-  --rdp-nav-active: #2c2c2e;     /* neutral dark active pill (real app) */
+  --rdp-nav-active: #191a1a;     /* neutral gray active pill (real app) */
   --rdp-header-bg: rgba(0, 0, 0, 0.8);
-  --rdp-float-bg: #2c2c2e;
+  --rdp-float-bg: #1c1c1e;
   --rdp-shadow-chip: 0 0 0 1px rgba(255, 255, 255, 0.06);
   --rdp-discover-bg: #26203a;      /* deep violet discover card */
   --rdp-btn-primary-bg: #f8f8fa;   /* off-white pill CTA (dark mode) */
@@ -103,24 +106,27 @@
   --rdp-chip-active-bg: #f8f8fa;
   --rdp-chip-active-fg: #000000;
   --rdp-orange: #f29900;
-  --rdp-green: #00be98;         /* bright timeline green (dark, sampled) */
+  --rdp-green: #00be98;         /* teal — Cleared status + timeline checks */
+  --rdp-tx-circle: #1a1a1a;     /* transaction row icon circles */
+  --rdp-tx-sub: #7a818a;        /* '·· 7867' / date lines / nav labels */
+  --rdp-text-soft: #cacaca;     /* muted white (timeline desc, titles) */
+  --rdp-divider-solid: #262626; /* hero underline, hairlines */
+  --rdp-timeline-line: #565763; /* solid connector between steps */
+  --rdp-seg-bg: #232324;        /* segmented control container */
+  --rdp-seg-indicator: #ffffff; /* selected segment pill */
+  --rdp-seg-fg: #000000;        /* selected segment text */
+  --rdp-seg-idle: #cacaca;      /* unselected segment text */
+  --rdp-header-circle: #1a1a1a; /* small header circles (invite) */
+  --rdp-bell-bg: #141414;       /* bell circle (pixel-sampled) */
   --rdp-card: #7b85d6;
-  --rdp-usdt: #009090;
+  --rdp-usdt: #26a17b;
   --rdp-shadow-nav: 0 6px 24px rgba(0, 0, 0, 0.55), 0 1px 4px rgba(0, 0, 0, 0.4);
   --rdp-shadow-float: 0 8px 28px rgba(0, 0, 0, 0.55);
-  --rdp-scan-red: #c60020;       /* Scan circle (dark, sampled) */
-  --rdp-btn-deposit-bg: #2c2c2e; /* Deposit pill next to balance (real app) */
+  --rdp-scan-red: #c60020;       /* Scan circle (sampled from real app) */
+  --rdp-btn-deposit-bg: #19191a; /* Deposit pill next to balance (real app) */
   --rdp-btn-deposit-fg: #ffffff;
-  --rdp-widget-inset: #0d0d0d;   /* send-widget inset rows (real app) */
-  --rdp-seg-bg: #1c1c1e;         /* (legacy) segmented track — kept for reference */
-  --rdp-seg-track: #232324;      /* Status/Details segmented track (dark, sampled) */
-  --rdp-seg-inactive: #cacaca;   /* inactive segment label (dark, sampled) */
-  --rdp-seg-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
-  --rdp-dep-circle: #19191a;     /* deposit hero "+" circle (dark, sampled) */
-  --rdp-dep-divider: #262626;    /* hairline between hero and segmented control (dark) */
-  --rdp-kv-label: #7a818a;       /* Details tab row labels (dark, sampled) */
-  --rdp-timeline-text: #cacaca;  /* deposit timeline time + description (dark, sampled) */
-  --rdp-timeline-line: #565763;  /* deposit timeline connector (dark, sampled) */
+  --rdp-widget-inset: #000000;   /* send-widget inset rows (pure black, pixel-measured) */
+  --rdp-card-bg: #1a1a1a;         /* section cards (pixel-measured on IMG_7047) */
 }
 
 /* NOTE: must live OUTSIDE @layer base — Tailwind v4 does not emit
@@ -168,7 +174,7 @@ body {
 
 /* Card surface with large radius */
 .rdp-card {
-  background: var(--rdp-surface);
+  background: var(--rdp-card-bg, var(--rdp-surface));
   border-radius: 24px;
 }
 
@@ -221,11 +227,11 @@ body {
   opacity: 0.8;
 }
 
-/* Floating bottom navigation bar — compact capsule matching the
-   measured real-app geometry (44px tall, fully-rounded ends). */
+/* Floating bottom navigation bar — wide white rounded bar
+   (light) / dark elevated bar (dark), matching the original. */
 .rdp-navbar {
   background: var(--rdp-nav-bg);
-  border-radius: 9999px;
+  border-radius: 28px;
   border: 1px solid var(--rdp-nav-border);
   box-shadow: var(--rdp-shadow-nav);
   backdrop-filter: blur(18px);
@@ -256,105 +262,60 @@ body {
   background: var(--rdp-discover-bg);
 }
 
-/* Section title — semibold primary text */
+/* Section title — bold primary text (18px, weight 700 — pixel-matched) */
 .rdp-h2 {
-  font-size: 20px;
-  font-weight: 600;
+  font-size: 18px;
+  font-weight: 700;
   color: var(--rdp-text);
   letter-spacing: -0.01em;
 }
 
-/* ============================================================
-   Standalone R letterform (pull-to-refresh loader)
-   The RedotPay mark WITHOUT the box — a mask that paints the
-   letter in any background color. Amber base + red fill layer.
-   ============================================================ */
-.rdp-r-glyph {
-  -webkit-mask-image: url("/brand/r-glyph.png");
-  mask-image: url("/brand/r-glyph.png");
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-  mask-position: center;
-  -webkit-mask-size: contain;
-  mask-size: contain;
+/* Joined segmented control (Status / Details) — dark rounded container
+   with an inset sliding white pill, exactly like the original app. */
+.rdp-segment {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 37px;
+  background: var(--rdp-seg-bg);
+  border-radius: 12px;
+}
+.rdp-segment-indicator {
+  position: absolute;
+  top: 2.5px;
+  bottom: 2.5px;
+  left: 2.5px;
+  width: calc(50% - 3.75px);
+  background: var(--rdp-seg-indicator);
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.rdp-segment[data-active="right"] .rdp-segment-indicator {
+  transform: translateX(calc(100% + 2.5px));
+}
+.rdp-segment-btn {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  color: var(--rdp-seg-idle);
+  transition: color 0.18s ease;
+}
+.rdp-segment-btn[data-on="true"] {
+  color: var(--rdp-seg-fg);
+  font-weight: 600;
+}
+.rdp-segment-btn:active {
+  opacity: 0.75;
 }
 
-/* Loading loop — the red rises inside the letter from bottom to
-   top, holds for a beat, fades back to amber, and repeats. */
-@keyframes rdp-r-fill {
-  0% {
-    clip-path: inset(100% 0 0 0);
-    opacity: 1;
-  }
-  62% {
-    clip-path: inset(0 0 0 0);
-    opacity: 1;
-  }
-  78% {
-    clip-path: inset(0 0 0 0);
-    opacity: 1;
-  }
-  92% {
-    clip-path: inset(0 0 0 0);
-    opacity: 0;
-  }
-  100% {
-    clip-path: inset(100% 0 0 0);
-    opacity: 0;
-  }
-}
-.rdp-r-fill-loop {
-  animation: rdp-r-fill 1.25s cubic-bezier(0.33, 0, 0.21, 1) infinite;
-}
-
-/* iOS-style hairline dividers (0.5px on HiDPI screens).
-   NOTE: these live outside @layer, so they beat Tailwind utilities —
-   the last-child reset is built into the class itself. */
-.rdp-hairline-b {
-  border-bottom: 0.5px solid var(--rdp-divider);
-}
-.rdp-hairline-b:last-child {
-  border-bottom-width: 0;
-}
-.rdp-hairline-t {
-  border-top: 0.5px solid var(--rdp-divider);
-}
-
-/* Active timeline step (deposit under review) — orange ring with a
-   softly pulsing inner dot, like an in-progress compliance check. */
-.rdp-step-active {
-  background: transparent;
-  border: 2px solid var(--rdp-orange);
-}
-.rdp-step-dot {
-  display: block;
-  width: 8px;
-  height: 8px;
-  border-radius: 9999px;
-  background: var(--rdp-orange);
-  animation: rdp-pulse-soft 1.4s ease-in-out infinite;
-}
-
-/* Active segment capsule of the Status/Details control — white pill
-   with a soft lift shadow (matches the real app in both themes). */
-.rdp-seg-active {
-  background: #ffffff;
-  box-shadow: var(--rdp-seg-shadow);
-}
-
-/* Circular help button on deposit detail screens — fills + hairline
-   ring in dark mode, soft gray chip in light mode. */
-.rdp-help-btn {
-  background: var(--rdp-float-bg);
-  border-radius: 9999px;
-  box-shadow: var(--rdp-shadow-chip);
-}
-:root.dark .rdp-help-btn,
-.dark .rdp-help-btn {
-  background: #1a1a1a;
-  border: 1px solid #3a3a3a;
-  box-shadow: none;
+/* Solid timeline connector (not dashed) — pixel-matched #565763 */
+.rdp-timeline-line {
+  width: 2px;
+  background: var(--rdp-timeline-line);
 }
 
 /* Hide scrollbars but keep scroll */
@@ -442,6 +403,35 @@ body {
   animation: rdp-pulse-soft 1.4s ease-in-out infinite;
 }
 
+/* Wrong passcode — horizontal shake of the dots row */
+@keyframes rdp-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  15% {
+    transform: translateX(-12px);
+  }
+  30% {
+    transform: translateX(12px);
+  }
+  45% {
+    transform: translateX(-9px);
+  }
+  60% {
+    transform: translateX(9px);
+  }
+  75% {
+    transform: translateX(-5px);
+  }
+  90% {
+    transform: translateX(5px);
+  }
+}
+.rdp-shake {
+  animation: rdp-shake 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
 /* Promo gradient (dark blue → maroon diagonal, like reference) */
 .rdp-promo-gradient {
   background: linear-gradient(
@@ -453,9 +443,10 @@ body {
   );
 }
 
-/* PRO banner gradient (blue to red) */
+/* PRO banner gradient — pixel-sampled from the real app
+   (deep navy #1B2A4A → dark maroon #3A1B2E) */
 .rdp-pro-gradient {
-  background: linear-gradient(100deg, #1d2f6e 0%, #4a1e5a 55%, #8f1030 100%);
+  background: linear-gradient(100deg, #1b2a4a 0%, #2a2040 55%, #3a1b2e 100%);
 }
 
 /* Respect users who prefer reduced motion */
@@ -466,4 +457,22 @@ body {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* ============================================================
+   Bottom sheets (token / currency pickers, confirm dialogs)
+   ============================================================ */
+@keyframes rdp-sheet-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.rdp-sheet-fade {
+  animation: rdp-sheet-fade 0.22s ease both;
+}
+@keyframes rdp-sheet-up {
+  from { transform: translateY(60%); opacity: 0.6; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.rdp-sheet-up {
+  animation: rdp-sheet-up 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
 }

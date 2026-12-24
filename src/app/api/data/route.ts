@@ -54,6 +54,8 @@ interface TxRow {
   method: string | null;
   deposit_type: string | null;
   created_at: string | null;
+  payer: Transaction["payer"] | null;
+  receiver: Transaction["receiver"] | null;
   timeline: Transaction["timeline"] | null;
 }
 interface RecipientRow {
@@ -120,11 +122,11 @@ async function loadFromSupabase(): Promise<BootstrapPayload | null> {
   }
 
   const status = (s: string) =>
-    (
-      ["Authorized", "Pending", "Cleared", "Declined", "Reopened"].includes(s)
-        ? s
-        : "Pending"
-    ) as Transaction["status"];
+    (["Authorized", "Pending", "Cleared", "Declined"].includes(s) ? s : "Pending") as
+      | "Authorized"
+      | "Pending"
+      | "Cleared"
+      | "Declined";
 
   return {
     profile: {
@@ -166,6 +168,8 @@ async function loadFromSupabase(): Promise<BootstrapPayload | null> {
       method: t.method ?? undefined,
       depositType: t.deposit_type ?? undefined,
       createdAt: t.created_at ?? undefined,
+      payer: t.payer ?? undefined,
+      receiver: t.receiver ?? undefined,
       timeline: t.timeline ?? undefined,
     })),
     recipients: recipients.map((r) => ({
@@ -182,10 +186,14 @@ async function loadFromSupabase(): Promise<BootstrapPayload | null> {
       read: x.is_read,
     })),
     rates: {
+      ...DATA.rates,
       usdtAed: rates[0].usdt_aed,
       swapFeeUsdt: rates[0].swap_fee_usdt,
       swapNotional: rates[0].swap_notional,
     },
+    // Static asset lists always come from the bundled dataset.
+    assets: DATA.assets,
+    fiatAssets: DATA.fiatAssets,
   };
 }
 
