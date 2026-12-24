@@ -3,14 +3,9 @@
 import {
   ScanLine,
   Send,
-  MoreHorizontal,
-  Smartphone,
   CreditCard,
-  Repeat,
   Landmark,
   Gift,
-  ShieldCheck,
-  Headphones,
   Bell,
   FileText,
   CircleHelp,
@@ -18,7 +13,6 @@ import {
   ChevronDown,
   Copy,
   Plus,
-  ChartLine,
   UserPlus,
   Check,
 } from "lucide-react";
@@ -555,46 +549,319 @@ export function ScanScreen() {
 }
 
 /* ============================================================
-   More menu — additional services
+   More menu — the real app's "All services" screen: 4-column
+   grids grouped into sections (Popular, Transaction, Finance,
+   Card, Lifestyle, Rewards, Support), thin black line icons in
+   light-gray circles.
    ============================================================ */
+
+/* thin line icon set (stroke 1.7, 20px) */
+const MORE_ICONS: Record<
+  string,
+  (p: { className?: string }) => React.ReactNode
+> = {
+  // Popular
+  earn: (p) => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" {...p}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v10M9.5 9.3c0-1 1.1-1.8 2.5-1.8s2.5.8 2.5 1.8-1.1 1.7-2.5 1.9-2.5.8-2.5 1.8 1.1 1.8 2.5 1.8 2.5-.8 2.5-1.8" />
+    </svg>
+  ),
+  credit: (p) => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" {...p}>
+      <ellipse cx="12" cy="6" rx="7" ry="3" />
+      <path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6" />
+      <path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6" />
+    </svg>
+  ),
+  referral: (p) => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" {...p}>
+      <circle cx="9.5" cy="8" r="3.2" />
+      <path d="M3.5 19.5c.6-3 3-4.8 6-4.8s5.4 1.8 6 4.8" />
+      <path d="M17.5 6.5v5M15 9h5" />
+    </svg>
+  ),
+  p2p: (p) => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" {...p}>
+      <path d="M4 4h5v5H4zM15 15h5v5h-5z" />
+      <path d="M12 6.5h4a2 2 0 0 1 2 2V15M12 17.5H8a2 2 0 0 1-2-2V9" />
+    </svg>
+  ),
+  lifestyle: (p) => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" {...p}>
+      <path d="M4 11l8-6.5L20 11" />
+      <path d="M6 9.5V20h12V9.5" />
+      <circle cx="10" cy="14.5" r="1" fill="currentColor" stroke="none" />
+      <circle cx="14" cy="14.5" r="1" fill="currentColor" stroke="none" />
+      <path d="M9.5 17.2c.7.6 1.6.9 2.5.9s1.8-.3 2.5-.9" />
+    </svg>
+  ),
+  esim: (p) => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" {...p}>
+      <path d="M6 3h9l4 4v14H6z" />
+      <path d="M9 8.5h3v3H9zM14.5 13.5h.01M10.5 15h.01M14.5 17h.01M10.5 18.5h.01" />
+    </svg>
+  ),
+  giftcard: (p) => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" {...p}>
+      <rect x="4" y="8" width="16" height="12" rx="2" />
+      <path d="M4 12h16M12 8v12" />
+      <path d="M12 8c-2.8 0-4.5-1-4.5-2.2C7.5 4.7 8.6 4 9.7 4c1.6 0 2.3 1.6 2.3 4ZM12 8c2.8 0 4.5-1 4.5-2.2C16.5 4.7 15.4 4 14.3 4c-1.6 0-2.3 1.6-2.3 4Z" />
+    </svg>
+  ),
+  topup: (p) => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" {...p}>
+      <rect x="7.5" y="3" width="9" height="18" rx="2.2" />
+      <path d="M10.5 17.5h3" />
+    </svg>
+  ),
+  // Transaction
+  deposit: (p) => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" {...p}>
+      <path d="M12 5v14M6 11l6 6 6-6" />
+    </svg>
+  ),
+  buycrypto: (p) => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" {...p}>
+      <path d="M13 3L5 13h6l-1 8 8-10h-6l1-8Z" />
+    </svg>
+  ),
+  send: (p) => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" {...p}>
+      <path d="M4 12h16M13 5l7 7-7 7" />
+    </svg>
+  ),
+  withdraw: (p) => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" {...p}>
+      <path d="M12 19V5M6 13l6 6 6-6" />
+    </svg>
+  ),
+  swap: (p) => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" {...p}>
+      <path d="M4 8h13l-3-3M20 16H7l3 3" />
+    </svg>
+  ),
+  scan: (p) => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" {...p}>
+      <path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2" />
+      <path d="M4 12h16" />
+    </svg>
+  ),
+  receive: (p) => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" {...p}>
+      <rect x="4" y="4" width="6.5" height="6.5" rx="1.4" />
+      <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.4" />
+      <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.4" />
+      <path d="M13.5 13.5h3v3h-3zM17.5 17.5h3v3h-3z" />
+    </svg>
+  ),
+  // Finance
+  loan: (p) => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" {...p}>
+      <path d="M4 9.5 12 4l8 5.5V20H4z" />
+      <path d="M12 10.5v5M10 12.5h4" />
+    </svg>
+  ),
+  // Card
+  apply: (p) => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" {...p}>
+      <rect x="3" y="6" width="18" height="13" rx="2.5" />
+      <path d="M3 10h18M7 15.5h3" />
+    </svg>
+  ),
+  priority: (p) => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" {...p}>
+      <path d="M7 4v16M7 8h6M7 14h6M17 4l-6 16" />
+    </svg>
+  ),
+  security: (p) => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" {...p}>
+      <path d="M12 3l8 3v6c0 4.4-3.2 8-8 9-4.8-1-8-4.6-8-9V6z" />
+      <path d="M8.5 12l2.5 2.5 4.5-4.5" />
+    </svg>
+  ),
+  statement: (p) => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" {...p}>
+      <path d="M6 3h9l4 4v14H6z" />
+      <path d="M15 3v4h4M9 12h6M9 15.5h6M9 8.5h2" />
+    </svg>
+  ),
+  analytics: (p) => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" {...p}>
+      <path d="M4 4v16h16" />
+      <path d="M7 15l3.5-4 3 2.5L18 8" />
+    </svg>
+  ),
+  // Rewards
+  benefits: (p) => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" {...p}>
+      <path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z" />
+      <path d="M18.5 14.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z" />
+    </svg>
+  ),
+  vouchers: (p) => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" {...p}>
+      <path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4z" />
+      <path d="M14 5v14" strokeDasharray="2 3" />
+    </svg>
+  ),
+  points: (p) => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" {...p}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7.5l1.4 2.8 3.1.4-2.2 2.2.5 3.1-2.8-1.5-2.8 1.5.5-3.1-2.2-2.2 3.1-.4z" />
+    </svg>
+  ),
+  mission: (p) => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" {...p}>
+      <rect x="4" y="8" width="16" height="12" rx="2" />
+      <path d="M8 8V6a4 4 0 0 1 8 0v2M12 12v4" />
+    </svg>
+  ),
+  // Support
+  help: (p) => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" {...p}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.5 9.3a2.5 2.5 0 1 1 3.4 2.3c-.8.3-.9 1-.9 1.7M12 16.5h.01" />
+    </svg>
+  ),
+  chat: (p) => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" {...p}>
+      <path d="M4 6a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H8l-4 3z" />
+      <path d="M18 8h1a2 2 0 0 1 2 2v9l-3-2h-4" />
+    </svg>
+  ),
+  guide: (p) => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" {...p}>
+      <path d="M12 6c-1.8-1.4-4.4-1.8-8-1.5v14c3.6-.3 6.2.1 8 1.5 1.8-1.4 4.4-1.8 8-1.5v-14c-3.6-.3-6.2.1-8 1.5z" />
+      <path d="M12 6v14" />
+    </svg>
+  ),
+  feedback: (p) => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" {...p}>
+      <path d="M6 3h9l4 4v14H6z" />
+      <path d="M15 3v4h4M9 14l2 2 4-4" />
+    </svg>
+  ),
+  ticket: (p) => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" {...p}>
+      <path d="M4 9.2V7.5A1.5 1.5 0 0 1 5.5 6h13A1.5 1.5 0 0 1 20 7.5v1.7a3 3 0 0 0 0 5.6v1.7a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 16.5v-1.7a3 3 0 0 0 0-5.6z" />
+      <path d="M14.5 6.8v10.4" strokeDasharray="2.5 3" />
+    </svg>
+  ),
+};
+
+type MoreItem = { icon: keyof typeof MORE_ICONS | "giftcard"; label: string; action?: () => void };
+
 export function MoreScreen() {
   const openScreen = useRdp((s) => s.openScreen);
-  const setTab = useRdp((s) => s.setTab);
   const showToast = useRdp((s) => s.showToast);
 
-  const items = [
-    { icon: ChartLine, label: "Trade", sub: "Buy and sell crypto", action: () => setTab("trade") },
-    { icon: Smartphone, label: "Top up", sub: "Buy crypto with card", action: () => openScreen("under-review") },
-    { icon: CreditCard, label: "Virtual cards", sub: "Create disposable cards", action: () => openScreen("under-review") },
-    { icon: Repeat, label: "Recurring buy", sub: "Automate purchases", action: () => openScreen("under-review") },
-    { icon: Landmark, label: "Bank transfer", sub: "Deposit via SEPA / SWIFT", action: () => openScreen("bank-transfer") },
-    { icon: Gift, label: "Rewards", sub: "Points and referral program", action: () => openScreen("invite") },
-    { icon: ShieldCheck, label: "Security", sub: "2FA, devices, limits", action: () => openScreen("under-review") },
-    { icon: Headphones, label: "Support", sub: "24/7 live chat", action: () => openScreen("under-review") },
+  const sections: { title: string; items: MoreItem[] }[] = [
+    {
+      title: "Popular",
+      items: [
+        { icon: "earn", label: "Earn", action: () => showToast("Earn") },
+        { icon: "credit", label: "Credit", action: () => showToast("Credit") },
+        { icon: "referral", label: "Referral", action: () => showToast("Referral") },
+        { icon: "p2p", label: "P2P", action: () => showToast("P2P") },
+        { icon: "lifestyle", label: "Lifestyle", action: () => showToast("Lifestyle") },
+        { icon: "esim", label: "eSIM", action: () => showToast("eSIM") },
+        { icon: "giftcard", label: "Gift Card", action: () => showToast("Gift Card") },
+        { icon: "topup", label: "Mobile top-up", action: () => showToast("Mobile top-up") },
+      ],
+    },
+    {
+      title: "Transaction",
+      items: [
+        { icon: "deposit", label: "Deposit", action: () => openScreen("deposit") },
+        { icon: "buycrypto", label: "Buy Crypto", action: () => showToast("Buy Crypto") },
+        { icon: "p2p", label: "P2P", action: () => showToast("P2P") },
+        { icon: "send", label: "Send", action: () => openScreen("send") },
+        { icon: "withdraw", label: "Withdraw", action: () => showToast("Withdraw") },
+        { icon: "swap", label: "Swap", action: () => showToast("Swap") },
+        { icon: "scan", label: "Scan", action: () => openScreen("scan") },
+        { icon: "receive", label: "Receive", action: () => openScreen("receive") },
+      ],
+    },
+    {
+      title: "Finance",
+      items: [
+        { icon: "credit", label: "Credit", action: () => showToast("Credit") },
+        { icon: "loan", label: "Loan", action: () => showToast("Loan") },
+        { icon: "earn", label: "Earn", action: () => showToast("Earn") },
+      ],
+    },
+    {
+      title: "Card",
+      items: [
+        { icon: "apply", label: "Apply", action: () => openScreen("under-review") },
+        { icon: "priority", label: "Priority", action: () => showToast("Priority pass") },
+        { icon: "security", label: "Security", action: () => showToast("Card security") },
+        { icon: "statement", label: "Statement", action: () => showToast("Statement") },
+        { icon: "analytics", label: "Analytics", action: () => showToast("Analytics") },
+      ],
+    },
+    {
+      title: "Lifestyle",
+      items: [
+        { icon: "lifestyle", label: "Lifestyle", action: () => showToast("Lifestyle") },
+        { icon: "esim", label: "eSIM", action: () => showToast("eSIM") },
+        { icon: "giftcard", label: "Gift Card", action: () => showToast("Gift Card") },
+        { icon: "topup", label: "Mobile top-up", action: () => showToast("Mobile top-up") },
+      ],
+    },
+    {
+      title: "Rewards",
+      items: [
+        { icon: "referral", label: "Referral", action: () => showToast("Referral") },
+        { icon: "giftcard", label: "Gift", action: () => showToast("Gift") },
+        { icon: "benefits", label: "Benefits", action: () => showToast("Benefits") },
+        { icon: "vouchers", label: "Vouchers", action: () => showToast("Vouchers") },
+        { icon: "points", label: "Points", action: () => showToast("Points") },
+        { icon: "mission", label: "Mission", action: () => showToast("Mission") },
+      ],
+    },
+    {
+      title: "Support",
+      items: [
+        { icon: "help", label: "Help", action: () => showToast("Help center") },
+        { icon: "ticket", label: "Ticket", action: () => openScreen("tickets") },
+        { icon: "chat", label: "Chat", action: () => showToast("Live chat") },
+        { icon: "guide", label: "Guide", action: () => showToast("Guide") },
+        { icon: "feedback", label: "Feedback", action: () => showToast("Feedback") },
+      ],
+    },
   ];
 
   return (
     <div className="rdp-screen-in rdp-page flex min-h-full flex-col">
-      <ScreenHeader title="More" />
-      <div className="flex-1 px-4 pb-32 pt-2">
-        {items.map(({ icon: Icon, label, sub, action }) => (
-          <button
-            key={label}
-            onClick={action}
-            className="flex w-full items-center gap-3.5 border-b border-[var(--rdp-border)] py-4 text-left active:opacity-70"
-          >
-            <span className="rdp-circle flex h-[46px] w-[46px] items-center justify-center">
-              <Icon className="h-[20px] w-[20px] text-[var(--rdp-text)]" strokeWidth={1.8} />
-            </span>
-            <span className="flex-1">
-              <span className="block text-[15px] font-semibold text-[var(--rdp-text)]">
-                {label}
-              </span>
-              <span className="mt-0.5 block text-[12.5px] text-[var(--rdp-text-2)]">
-                {sub}
-              </span>
-            </span>
-          </button>
+      <ScreenHeader title="" />
+      <div className="flex-1 px-4 pb-32 pt-1">
+        {sections.map((sec) => (
+          <section key={sec.title} className="mb-7">
+            <h2 className="mb-4 text-[17px] font-bold text-[var(--rdp-text)]">
+              {sec.title}
+            </h2>
+            <div className="grid grid-cols-4 gap-y-5">
+              {sec.items.map((item) => {
+                const Icon = MORE_ICONS[item.icon];
+                return (
+                  <button
+                    key={sec.title + item.label}
+                    onClick={item.action}
+                    className="flex flex-col items-center gap-2 active:opacity-60"
+                  >
+                    <span className="rdp-circle flex h-[54px] w-[54px] items-center justify-center">
+                      <Icon className="h-[22px] w-[22px] text-[var(--rdp-text)]" />
+                    </span>
+                    <span className="max-w-[76px] text-center text-[12px] leading-tight text-[var(--rdp-text)]">
+                      {item.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
         ))}
       </div>
     </div>
