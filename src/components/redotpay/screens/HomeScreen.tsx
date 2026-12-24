@@ -29,6 +29,7 @@ export function HomeScreen() {
 
   if (!data) return null;
   const { profile, card, transactions, recipients, rates } = data;
+  const unreadCount = data.notifications.filter((n) => !n.read).length;
 
   return (
     <div className="rdp-fade-up flex flex-col gap-7 px-4 pb-44 pt-3">
@@ -54,9 +55,15 @@ export function HomeScreen() {
           <button
             aria-label="Notifications"
             onClick={() => openScreen("notifications")}
-            className="rdp-circle flex h-9 w-9 items-center justify-center active:opacity-70"
+            className="rdp-circle relative flex h-9 w-9 items-center justify-center active:opacity-70"
           >
             <Bell className="h-[18px] w-[18px] text-[var(--rdp-text)]" strokeWidth={1.8} />
+            {unreadCount > 0 && (
+              <span
+                aria-hidden="true"
+                className="absolute right-[7px] top-[7px] h-[8px] w-[8px] rounded-full bg-[#EB0028]"
+              />
+            )}
           </button>
         </div>
       </header>
@@ -265,7 +272,7 @@ function HomeTxRow({ tx }: { tx: Transaction }) {
         <p
           className={cn(
             "text-[15px] font-semibold",
-            tx.amount > 0 && tx.status !== "Declined"
+            tx.amount > 0 && tx.status === "Cleared"
               ? "text-[var(--rdp-green)]"
               : "text-[var(--rdp-text)]"
           )}

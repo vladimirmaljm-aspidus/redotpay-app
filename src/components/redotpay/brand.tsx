@@ -114,6 +114,7 @@ export function statusColor(status: string): string {
     case "Authorized":
     case "Pending":
     case "Processing":
+    case "Reopened":
       return "text-[var(--rdp-orange)]";
     case "Declined":
     case "Rejected":

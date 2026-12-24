@@ -2,7 +2,12 @@
    RedotPay — domain types
    ============================================================ */
 
-export type TxStatus = "Authorized" | "Pending" | "Cleared" | "Declined";
+export type TxStatus =
+  | "Authorized"
+  | "Pending"
+  | "Cleared"
+  | "Declined"
+  | "Reopened";
 export type TxKind = "card" | "deposit";
 export type TxIcon = "car" | "taxi" | "store" | "plus" | "building";
 
@@ -35,8 +40,15 @@ export interface Transaction {
   depositType?: string;
   /** created_at shown on the deposit Details tab (UTC-based). */
   createdAt?: string;
-  /** Status timeline for deposits. */
-  timeline?: { title: string; time: string; desc: string }[];
+  /** Status timeline for deposits. `state` drives the step marker:
+   *  done = green check, failed = red X, active = orange pulsing dot.
+   *  Omitted → derived (last step of a Declined deposit = failed). */
+  timeline?: {
+    title: string;
+    time: string;
+    desc: string;
+    state?: "done" | "failed" | "active";
+  }[];
 }
 
 export interface Recipient {

@@ -303,6 +303,21 @@ body {
   border-top: 0.5px solid var(--rdp-divider);
 }
 
+/* Active timeline step (deposit under review) — orange ring with a
+   softly pulsing inner dot, like an in-progress compliance check. */
+.rdp-step-active {
+  background: transparent;
+  border: 2px solid var(--rdp-orange);
+}
+.rdp-step-dot {
+  display: block;
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: var(--rdp-orange);
+  animation: rdp-pulse-soft 1.4s ease-in-out infinite;
+}
+
 /* Hide scrollbars but keep scroll */
 .hide-scrollbar {
   -ms-overflow-style: none;
