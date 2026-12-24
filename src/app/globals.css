@@ -66,9 +66,10 @@
   --rdp-btn-deposit-bg: #f6f6f8;  /* Deposit pill next to balance (light gray) */
   --rdp-btn-deposit-fg: #0a0a0a;
   --rdp-widget-inset: #f2f2f4;   /* send-widget inset rows */
-  --rdp-seg-bg: #f2f2f4;         /* segmented control track (Status/Details) */
+  --rdp-seg-bg: #f2f2f4;         /* (legacy) segmented track — kept for reference */
+  --rdp-tab-hairline: #e5e5e5;   /* underline-tab row hairline (Details/Status) */
   --rdp-timeline-text: #8e8e93;  /* deposit timeline time + description */
-  --rdp-timeline-line: #f0f0f2;  /* deposit timeline connector */
+  --rdp-timeline-line: #cccccc;  /* deposit timeline connector (visible hairline) */
 }
 
 /* ============================================================
@@ -106,7 +107,8 @@
   --rdp-btn-deposit-bg: #2c2c2e; /* Deposit pill next to balance (real app) */
   --rdp-btn-deposit-fg: #ffffff;
   --rdp-widget-inset: #0d0d0d;   /* send-widget inset rows (real app) */
-  --rdp-seg-bg: #1c1c1e;         /* segmented control track (dark, sampled) */
+  --rdp-seg-bg: #1c1c1e;         /* (legacy) segmented track — kept for reference */
+  --rdp-tab-hairline: #38383a;   /* underline-tab row hairline (dark) */
   --rdp-timeline-text: #c7c7cc;  /* deposit timeline time + description (dark) */
   --rdp-timeline-line: #3a3a3c;  /* deposit timeline connector (dark) */
 }
