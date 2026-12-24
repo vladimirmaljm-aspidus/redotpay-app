@@ -27,7 +27,7 @@ export function ScreenHeader({
           aria-label="Back"
           className="flex h-10 w-10 items-center justify-center rounded-full active:bg-[var(--rdp-divider)]"
         >
-          <ArrowLeft className="h-6 w-6 text-[var(--rdp-text)]" strokeWidth={2} />
+          <ArrowLeft className="h-[18px] w-[18px] text-[var(--rdp-text)]" strokeWidth={2} />
         </button>
         {title && (
           <h1 className="pointer-events-none absolute inset-x-0 text-center text-[17px] font-semibold text-[var(--rdp-text)]">

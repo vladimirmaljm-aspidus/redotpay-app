@@ -40,6 +40,15 @@ export interface Transaction {
   depositType?: string;
   /** created_at shown on the deposit Details tab (UTC-based). */
   createdAt?: string;
+  /** Sender bank block (Details tab), as shown by the real app. */
+  senderName?: string;
+  senderAccount?: string;
+  senderBank?: string;
+  senderBic?: string;
+  /** Recipient (personal funding account) block (Details tab). */
+  recipientName?: string;
+  recipientAccount?: string;
+  recipientBic?: string;
   /** Status timeline for deposits. `state` drives the step marker:
    *  done = green check, failed = red X, active = orange pulsing dot.
    *  Omitted → derived (last step of a Declined deposit = failed). */

@@ -67,9 +67,14 @@
   --rdp-btn-deposit-fg: #0a0a0a;
   --rdp-widget-inset: #f2f2f4;   /* send-widget inset rows */
   --rdp-seg-bg: #f2f2f4;         /* (legacy) segmented track — kept for reference */
-  --rdp-tab-hairline: #e5e5e5;   /* underline-tab row hairline (Details/Status) */
+  --rdp-seg-track: #f2f2f4;      /* Status/Details segmented track (light) */
+  --rdp-seg-inactive: #8e8e93;   /* inactive segment label */
+  --rdp-seg-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 1px rgba(0, 0, 0, 0.04);
+  --rdp-dep-circle: #f2f2f4;     /* deposit hero "+" circle */
+  --rdp-dep-divider: #e5e5e5;    /* hairline between hero and segmented control */
+  --rdp-kv-label: #8e8e93;       /* Details tab row labels */
   --rdp-timeline-text: #8e8e93;  /* deposit timeline time + description */
-  --rdp-timeline-line: #cccccc;  /* deposit timeline connector (visible hairline) */
+  --rdp-timeline-line: #b0b0b5;  /* deposit timeline connector (visible hairline) */
 }
 
 /* ============================================================
@@ -108,9 +113,14 @@
   --rdp-btn-deposit-fg: #ffffff;
   --rdp-widget-inset: #0d0d0d;   /* send-widget inset rows (real app) */
   --rdp-seg-bg: #1c1c1e;         /* (legacy) segmented track — kept for reference */
-  --rdp-tab-hairline: #38383a;   /* underline-tab row hairline (dark) */
-  --rdp-timeline-text: #c7c7cc;  /* deposit timeline time + description (dark) */
-  --rdp-timeline-line: #3a3a3c;  /* deposit timeline connector (dark) */
+  --rdp-seg-track: #232324;      /* Status/Details segmented track (dark, sampled) */
+  --rdp-seg-inactive: #cacaca;   /* inactive segment label (dark, sampled) */
+  --rdp-seg-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  --rdp-dep-circle: #19191a;     /* deposit hero "+" circle (dark, sampled) */
+  --rdp-dep-divider: #262626;    /* hairline between hero and segmented control (dark) */
+  --rdp-kv-label: #7a818a;       /* Details tab row labels (dark, sampled) */
+  --rdp-timeline-text: #cacaca;  /* deposit timeline time + description (dark, sampled) */
+  --rdp-timeline-line: #565763;  /* deposit timeline connector (dark, sampled) */
 }
 
 /* NOTE: must live OUTSIDE @layer base — Tailwind v4 does not emit
@@ -319,11 +329,32 @@ body {
 }
 .rdp-step-dot {
   display: block;
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
   border-radius: 9999px;
   background: var(--rdp-orange);
   animation: rdp-pulse-soft 1.4s ease-in-out infinite;
+}
+
+/* Active segment capsule of the Status/Details control — white pill
+   with a soft lift shadow (matches the real app in both themes). */
+.rdp-seg-active {
+  background: #ffffff;
+  box-shadow: var(--rdp-seg-shadow);
+}
+
+/* Circular help button on deposit detail screens — fills + hairline
+   ring in dark mode, soft gray chip in light mode. */
+.rdp-help-btn {
+  background: var(--rdp-float-bg);
+  border-radius: 9999px;
+  box-shadow: var(--rdp-shadow-chip);
+}
+:root.dark .rdp-help-btn,
+.dark .rdp-help-btn {
+  background: #1a1a1a;
+  border: 1px solid #3a3a3a;
+  box-shadow: none;
 }
 
 /* Hide scrollbars but keep scroll */

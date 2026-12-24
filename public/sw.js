@@ -1,7 +1,7 @@
 // RedotPay — Service Worker
 // Caches the app shell for offline use and installability.
 
-const CACHE_VERSION = "redotpay-v7";
+const CACHE_VERSION = "redotpay-v8";
 const APP_SHELL = [
   "/",
   "/manifest.webmanifest",

@@ -89,6 +89,13 @@ export const DATA: BootstrapPayload = {
       method: "Funding Account",
       depositType: "VBA Deposit",
       createdAt: "2026-12-21 20:56:29",
+      senderName: "1HOME D.O.O.",
+      senderAccount: "SI56101000061027545",
+      senderBank: "BANKA INTESA SANPAOLO D.D.",
+      senderBic: "BAKOSI2XXXX",
+      recipientName: "VLADIMIR MALJM",
+      recipientAccount: "MT19CFTE28004000000000006545665",
+      recipientBic: "CFTEMTM1",
       timeline: [
         {
           title: "Request submitted",
@@ -123,6 +130,13 @@ export const DATA: BootstrapPayload = {
       method: "Funding Account",
       depositType: "VBA Deposit",
       createdAt: "2026-12-21 20:52:47",
+      senderName: "1HOME D.O.O.",
+      senderAccount: "SI56101000061027545",
+      senderBank: "BANKA INTESA SANPAOLO D.D.",
+      senderBic: "BAKOSI2XXXX",
+      recipientName: "VLADIMIR MALJM",
+      recipientAccount: "MT19CFTE28004000000000006545665",
+      recipientBic: "CFTEMTM1",
       timeline: [
         {
           title: "Request submitted",
@@ -157,6 +171,13 @@ export const DATA: BootstrapPayload = {
       method: "Funding Account",
       depositType: "VBA Deposit",
       createdAt: "2026-12-21 20:51:29",
+      senderName: "1HOME D.O.O.",
+      senderAccount: "SI56101000061027545",
+      senderBank: "BANKA INTESA SANPAOLO D.D.",
+      senderBic: "BAKOSI2XXXX",
+      recipientName: "VLADIMIR MALJM",
+      recipientAccount: "MT19CFTE28004000000000006545665",
+      recipientBic: "CFTEMTM1",
       timeline: [
         {
           title: "Request submitted",
