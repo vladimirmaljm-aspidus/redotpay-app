@@ -279,7 +279,7 @@ function HomeTxRow({ tx }: { tx: Transaction }) {
   const openScreen = useRdp((s) => s.openScreen);
   return (
     <button
-      onClick={() => openScreen(tx.kind === "deposit" ? "deposit-detail" : "tx-detail", tx)}
+      onClick={() => openScreen(tx.kind === "deposit" ? "deposit-detail" : tx.kind === "crypto" ? "crypto-detail" : "tx-detail", tx)}
       className="flex w-full items-center gap-[14px] py-[13px] text-left active:opacity-70"
     >
       <TxIcon icon={tx.icon} size={42} />

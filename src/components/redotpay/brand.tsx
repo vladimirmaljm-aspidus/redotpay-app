@@ -111,6 +111,7 @@ export function statusColor(status: string): string {
   switch (status) {
     case "Cleared":
     case "Successful":
+    case "Completed":
       return "text-[var(--rdp-green)]";
     case "Authorized":
     case "Pending":

@@ -7,9 +7,18 @@ export type TxStatus =
   | "Pending"
   | "Cleared"
   | "Declined"
-  | "Reopened";
-export type TxKind = "card" | "deposit";
-export type TxIcon = "car" | "taxi" | "store" | "plus" | "building";
+  | "Reopened"
+  | "Successful"
+  | "Completed";
+export type TxKind = "card" | "deposit" | "crypto";
+export type TxIcon =
+  | "car"
+  | "taxi"
+  | "store"
+  | "plus"
+  | "building"
+  | "withdraw"
+  | "receive";
 
 /** Card spend / deposit record. */
 export interface Transaction {
@@ -21,7 +30,7 @@ export interface Transaction {
   /** ISO timestamp shown in lists (local device time). */
   timestamp: string;
   amount: number; // negative = spend
-  currency: "AED" | "EUR";
+  currency: "AED" | "EUR" | "USDT";
   status: TxStatus;
   /** Points earned from this transaction (card spends). */
   points?: number;
@@ -46,6 +55,26 @@ export interface Transaction {
   /** Status timeline for deposits. Each step may carry an explicit
    * state: done (green check), failed (red X) or active (orange pulse). */
   timeline?: TimelineStep[];
+  /* Crypto transfer extras (Withdraw / Receive — IMG_7080-82).
+     The list row shows the GROSS amount (-279.00 USDT), while the
+     detail hero shows the NET amount after the fee (-277.00 USDT). */
+  /** Hero title on the detail screen ("Withdraw" / "Received from deki"). */
+  cryptoTitle?: string;
+  /** Net amount rendered in the detail hero. */
+  headerAmount?: number;
+  network?: string;
+  address?: string;
+  fee?: number;
+  /** On-chain hash (rendered underlined + copyable). */
+  txid?: string;
+  /** Platform reference ("Transaction ID" row on withdraw details). */
+  txRefId?: string;
+  sender?: string;
+  senderUid?: string;
+  /** Full "Created on" value, e.g. "2026-12-24 18:32:21". */
+  createdFull?: string;
+  /** Withdraw details show the paper-plane promo banner (IMG_7081). */
+  showBanner?: boolean;
 }
 
 export interface TimelineStep {
@@ -199,4 +228,5 @@ export type ScreenId =
   | "bank-transfer"
   | "tickets"
   | "ticket-detail"
-  | "ticket-status";
+  | "ticket-status"
+  | "crypto-detail";

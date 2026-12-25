@@ -175,7 +175,11 @@ export function TransactionsScreen() {
                   key={tx.id}
                   onClick={() =>
                     openScreen(
-                      tx.kind === "deposit" ? "deposit-detail" : "tx-detail",
+                      tx.kind === "deposit"
+                        ? "deposit-detail"
+                        : tx.kind === "crypto"
+                          ? "crypto-detail"
+                          : "tx-detail",
                       tx
                     )
                   }

@@ -8,6 +8,7 @@ import { CardsScreen } from "./screens/CardsScreen";
 import { TransactionsScreen } from "./screens/TransactionsScreen";
 import { TxDetailScreen } from "./screens/TxDetailScreen";
 import { DepositDetailScreen } from "./screens/DepositDetailScreen";
+import { CryptoDetailScreen } from "./screens/CryptoDetailScreen";
 import { NotificationsScreen } from "./screens/NotificationsScreen";
 import { UnderReviewScreen } from "./screens/UnderReviewScreen";
 import { ProfileScreen } from "./screens/ProfileScreen";
@@ -97,6 +98,7 @@ export function RedotPayApp() {
             {screen === "transactions" && <TransactionsScreen />}
             {screen === "tx-detail" && <TxDetailScreen />}
             {screen === "deposit-detail" && <DepositDetailScreen />}
+            {screen === "crypto-detail" && <CryptoDetailScreen />}
             {screen === "notifications" && <NotificationsScreen />}
             {screen === "under-review" && <UnderReviewScreen />}
             {screen === "send" && <SendScreen />}

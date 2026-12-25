@@ -49,6 +49,35 @@ export function TxIcon({ icon, size = 42 }: { icon: TxIconType; size?: number })
     store: <Store className="h-[21px] w-[21px]" strokeWidth={1.7} />,
     plus: <Plus className="h-[21px] w-[21px]" strokeWidth={1.8} />,
     building: <Building2 className="h-[21px] w-[21px]" strokeWidth={1.7} />,
+    /* Crypto transfers (IMG_7080-82): minus bar for Withdrawal,
+       right arrow for Receive — same stroke style as the real app. */
+    withdraw: (
+      <svg
+        viewBox="0 0 24 24"
+        className="h-[21px] w-[21px]"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={2.2}
+        strokeLinecap="round"
+        aria-hidden="true"
+      >
+        <path d="M5 12h14" />
+      </svg>
+    ),
+    receive: (
+      <svg
+        viewBox="0 0 24 24"
+        className="h-[21px] w-[21px]"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={1.9}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M4 12h15M13 6l6 6-6 6" />
+      </svg>
+    ),
   };
   return (
     <span

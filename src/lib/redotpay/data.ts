@@ -12,7 +12,7 @@ export const DATA: BootstrapPayload = {
   profile: {
     name: "Vladimir Maljm",
     avatar: "/brand/avatar-lion-real.png",
-    totalValue: 336.51,
+    totalValue: 340.17,
     currency: "AED",
     hideBalance: false,
     email: "vma***@gmail.com",
@@ -32,6 +32,46 @@ export const DATA: BootstrapPayload = {
   },
 
   transactions: [
+    /* Crypto transfer pair (IMG_7080-82, Dec 24 2026 evening):
+       280.00 USDT received from "deki", then 279.00 USDT withdrawn
+       on-chain (2.00 fee → 277.00 net). Net balance effect +1.00 USDT
+       ≈ +3.66 AED → 336.51 → 340.17 AED. */
+    {
+      id: "tx-crypto-withdraw",
+      kind: "crypto",
+      merchant: "Withdrawal",
+      icon: "withdraw",
+      timestamp: "2026-12-24T18:32:21",
+      amount: -279.0,
+      currency: "USDT",
+      status: "Successful",
+      cryptoTitle: "Withdraw",
+      headerAmount: -277.0,
+      network: "Tron(TRC20)",
+      address: "TLA64MCJCHFxUNbtbUKBtsfPfJhuzqBhkt",
+      fee: 2.0,
+      txid: "285cffbcfb9acb39548880c4fa11251c0ca9d8aa14e7d5552b3e6c0299b4820a",
+      txRefId: "TX20261224143220917204608",
+      createdFull: "2026-12-24 18:32:21",
+      showBanner: true,
+    },
+    {
+      id: "tx-crypto-receive",
+      kind: "crypto",
+      merchant: "Receive",
+      icon: "receive",
+      timestamp: "2026-12-24T18:26:15",
+      amount: 280.0,
+      currency: "USDT",
+      status: "Completed",
+      cryptoTitle: "Received from deki",
+      headerAmount: 280.0,
+      sender: "dxb*************com",
+      senderUid: "127***6394",
+      fee: 0.0,
+      orderId: "TIS20261224142615826257062",
+      createdFull: "2026-12-24 18:26:15",
+    },
     {
       id: "tx-carguru",
       kind: "card",
@@ -314,7 +354,7 @@ export const DATA: BootstrapPayload = {
       symbol: "USDT",
       name: "TetherUS",
       network: "Tron (TRC20)",
-      balance: 91.83,
+      balance: 92.83,
       priceUsdt: 1,
       change24h: "+0.12%",
     },
