@@ -210,21 +210,25 @@ export function CurrencyPickerSheet({
   onSelect,
   selected,
   title = "Select currency",
+  codes,
 }: {
   open: boolean;
   onClose: () => void;
   onSelect: (c: FiatCode) => void;
   selected?: FiatCode;
   title?: string;
+  /** Restrict the list to these currencies (display-currency picker
+   *  shows only the app's supported trio; cash-out keeps them all). */
+  codes?: FiatCode[];
 }) {
   const data = useRdp((s) => s.data);
   if (!data || !open) return null;
-  const codes = Object.keys(data.rates.fiatPerUsdt) as FiatCode[];
+  const list = codes ?? (Object.keys(data.rates.fiatPerUsdt) as FiatCode[]);
 
   return (
     <BottomSheet open={open} onClose={onClose} title={title}>
       <div className="pb-1">
-        {codes.map((c) => {
+        {list.map((c) => {
           const Badge = FIAT_META[c].badge;
           const rate = data.rates.fiatPerUsdt[c];
           return (

@@ -81,6 +81,19 @@ export function RedotPayApp() {
     }
   }, []);
 
+  // Restore the saved display currency (AED / USD / EUR) across
+  // reloads — the real app remembers it at the account level.
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("rdp-currency");
+      if (saved === "AED" || saved === "USD" || saved === "EUR") {
+        useRdp.setState({ homeCurrency: saved });
+      }
+    } catch {
+      /* storage unavailable — default AED */
+    }
+  }, []);
+
   // Splash for ~1.4s on first load.
   useEffect(() => {
     const t = setTimeout(() => setSplash(false), 1400);

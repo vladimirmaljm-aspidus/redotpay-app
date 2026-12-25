@@ -236,7 +236,15 @@ export const useRdp = create<RdpState>((set, get) => ({
     set({ readNotifs: [...new Set([...get().readNotifs, id])] }),
   markAllNotifsRead: (ids) => set({ readNotifs: [...new Set(ids)] }),
   clearNotifs: (ids) => set({ clearedNotifs: ids }),
-  setHomeCurrency: (c) => set({ homeCurrency: c }),
+  setHomeCurrency: (c) => {
+    // Persist like the real app's account-level display-currency setting.
+    try {
+      localStorage.setItem("rdp-currency", c);
+    } catch {
+      /* storage unavailable — choice lives only for this session */
+    }
+    set({ homeCurrency: c });
+  },
   copy: (value, label = "Copied") => {
     const done = () =>
       get().showToast(label === "Copied" ? "Copied" : `${label} copied`, "info");

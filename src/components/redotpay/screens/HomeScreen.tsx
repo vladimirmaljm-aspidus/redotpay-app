@@ -108,6 +108,7 @@ export function HomeScreen() {
             selected={homeCurrency}
             onSelect={(c) => setHomeCurrency(c as FiatCode)}
             title="Display currency"
+            codes={["AED", "USD", "EUR"]}
           />
         </div>
         <button
