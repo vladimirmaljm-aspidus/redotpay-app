@@ -148,8 +148,14 @@ export function HomeScreen() {
                 <div
                   role="menu"
                   aria-label="Display currency"
-                  className="rdp-menu-in fixed z-[61] w-[150px] overflow-hidden rounded-[16px] border border-[var(--rdp-border)] bg-[var(--rdp-card-bg,var(--rdp-surface))] py-[5px] shadow-[0_14px_38px_rgba(0,0,0,0.30)]"
-                  style={{ top: menuPos.top, left: menuPos.left }}
+                  className="rdp-menu rdp-menu-in fixed z-[61] w-[150px] overflow-hidden py-[6px]"
+                  style={{
+                    top: menuPos.top,
+                    left: menuPos.left,
+                    // Inline because the CSS pipeline strips backdrop-filter.
+                    backdropFilter: "blur(24px) saturate(1.7)",
+                    WebkitBackdropFilter: "blur(24px) saturate(1.7)",
+                  }}
                 >
                   {(["AED", "USD", "EUR"] as const).map((c) => {
                     const Badge =
@@ -163,10 +169,10 @@ export function HomeScreen() {
                           setHomeCurrency(c);
                           setShowCurrencyMenu(false);
                         }}
-                        className="flex w-full items-center gap-[10px] px-[14px] py-[9px] text-left active:opacity-70"
+                        className="flex w-full items-center gap-[10px] px-[12px] py-[9px] text-left active:opacity-70"
                       >
-                        <Badge size={22} />
-                        <span className="flex-1 text-[14.5px] font-semibold text-[var(--rdp-text)]">
+                        <Badge size={26} />
+                        <span className="flex-1 text-[13px] font-medium text-[var(--rdp-text)]">
                           {c}
                         </span>
                         {homeCurrency === c && (

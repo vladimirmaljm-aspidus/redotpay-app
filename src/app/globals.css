@@ -79,6 +79,7 @@
   --rdp-btn-deposit-fg: #ffffff;
   --rdp-widget-inset: #e9e9ee;   /* send-widget inset rows (light) */
   --rdp-bubble: #e9e9ee;          /* ticket chat bubbles (light) */
+  --rdp-menu-bg: rgba(255, 255, 255, 0.78); /* frosted dropdown popover (light) */
 }
 
 /* ============================================================
@@ -129,6 +130,7 @@
   --rdp-btn-deposit-fg: #ffffff;
   --rdp-widget-inset: #000000;   /* send-widget inset rows (pure black, pixel-measured) */
   --rdp-card-bg: #1a1a1a;         /* section cards (pixel-measured on IMG_7047) */
+  --rdp-menu-bg: rgba(24, 24, 27, 0.72); /* frosted dropdown popover (dark) */
 }
 
 /* NOTE: must live OUTSIDE @layer base — Tailwind v4 does not emit
@@ -250,6 +252,17 @@ body {
   background: var(--rdp-header-bg);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
+}
+
+/* Small inline dropdown popover (display currency) — translucent
+   frosted glass, same treatment as the floating nav / headers. */
+.rdp-menu {
+  background: var(--rdp-menu-bg);
+  border: 1px solid var(--rdp-nav-border);
+  backdrop-filter: blur(24px) saturate(1.7);
+  -webkit-backdrop-filter: blur(24px) saturate(1.7);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.24);
+  border-radius: 16px;
 }
 
 /* Floating white chip / circle with soft shadow (header buttons) */

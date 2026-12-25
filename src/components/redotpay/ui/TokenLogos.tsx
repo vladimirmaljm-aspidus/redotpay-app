@@ -245,17 +245,17 @@ export function EurBadge({ size = 28, className }: LogoProps) {
     >
       <svg viewBox="0 0 32 32" width={size} height={size}>
         <circle cx="16" cy="16" r="16" fill="#003399" />
-        <text
-          x="16"
-          y="21.5"
-          textAnchor="middle"
-          fontSize="14"
-          fontWeight="700"
-          fill="#FFCC00"
-          fontFamily="Georgia, serif"
-        >
-          €
-        </text>
+        {Array.from({ length: 12 }, (_, i) => {
+          const a = (Math.PI / 6) * i - Math.PI / 2;
+          return (
+            <path
+              key={i}
+              d="M0,-1 L0.24,-0.32 L0.95,-0.31 L0.38,0.12 L0.59,0.81 L0,0.4 L-0.59,0.81 L-0.38,0.12 L-0.95,-0.31 L-0.24,-0.32 Z"
+              fill="#FFCC00"
+              transform={`translate(${(16 + 10.2 * Math.cos(a)).toFixed(2)} ${(16 + 10.2 * Math.sin(a)).toFixed(2)}) scale(1.25)`}
+            />
+          );
+        })}
       </svg>
     </span>
   );
