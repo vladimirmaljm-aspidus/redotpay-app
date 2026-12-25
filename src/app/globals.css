@@ -392,6 +392,24 @@ body {
   animation: rdp-fade-up 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+/* Small inline dropdown menu (display-currency picker) —
+   iOS-style popover anchored right under the label, NOT a
+   full-height bottom sheet. */
+@keyframes rdp-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-5px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.rdp-menu-in {
+  animation: rdp-menu-in 0.16s cubic-bezier(0.16, 1, 0.3, 1) both;
+  transform-origin: top left;
+}
+
 @keyframes rdp-screen-in {
   from {
     opacity: 0;

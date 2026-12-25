@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   Bell,
   Eye,
@@ -11,6 +12,7 @@ import {
   ChevronRight,
   ChevronDown,
   Plus,
+  Check,
 } from "lucide-react";
 import { useRdp } from "@/lib/redotpay/store";
 import { fmtBalance, fmtAmount, fmtShortTime } from "@/lib/redotpay/format";
@@ -30,7 +32,27 @@ export function HomeScreen() {
   const openScreen = useRdp((s) => s.openScreen);
   const homeCurrency = useRdp((s) => s.homeCurrency);
   const setHomeCurrency = useRdp((s) => s.setHomeCurrency);
-  const [showCurrencyPicker, setShowCurrencyPicker] = useState(false);
+  const [showCurrencyMenu, setShowCurrencyMenu] = useState(false);
+  const [menuPos, setMenuPos] = useState<{ top: number; left: number } | null>(null);
+  const currencyBtnRef = useRef<HTMLButtonElement>(null);
+
+  // Small dropdown anchored under the balance — like the original app
+  // (NOT a bottom sheet that slides all the way up).
+  const openCurrencyMenu = () => {
+    const el = currencyBtnRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    setMenuPos({ top: r.bottom + 8, left: r.left });
+    setShowCurrencyMenu(true);
+  };
+
+  // Close the dropdown if the page scrolls underneath it.
+  useEffect(() => {
+    if (!showCurrencyMenu) return;
+    const close = () => setShowCurrencyMenu(false);
+    window.addEventListener("scroll", close, { capture: true, passive: true });
+    return () => window.removeEventListener("scroll", close, true);
+  }, [showCurrencyMenu]);
 
   if (!data) return null;
   const { profile, card, transactions, recipients, rates } = data;
@@ -90,26 +112,76 @@ export function HomeScreen() {
             )}
           </button>
           <button
-            onClick={() => setShowCurrencyPicker(true)}
+            ref={currencyBtnRef}
+            onClick={() =>
+              showCurrencyMenu ? setShowCurrencyMenu(false) : openCurrencyMenu()
+            }
             className="mt-[13px] flex items-start gap-[6px] text-left active:opacity-70"
             aria-label="Select display currency"
+            aria-expanded={showCurrencyMenu}
           >
             <span className="text-[46px] font-bold leading-none tracking-tight text-[var(--rdp-text)]">
               {hideBalance ? "••••••" : fmtBalance(displayTotal)}
             </span>
             <span className="flex items-center gap-0.5 self-end pb-0 text-[14px] font-semibold text-[var(--rdp-text)]">
               {homeCurrency}
-              <ChevronDown className="h-[13px] w-[13px] text-[var(--rdp-text)]" strokeWidth={2.2} />
+              <ChevronDown
+                className={cn(
+                  "h-[13px] w-[13px] text-[var(--rdp-text)] transition-transform duration-200",
+                  showCurrencyMenu && "rotate-180"
+                )}
+                strokeWidth={2.2}
+              />
             </span>
           </button>
-          <CurrencyPickerSheet
-            open={showCurrencyPicker}
-            onClose={() => setShowCurrencyPicker(false)}
-            selected={homeCurrency}
-            onSelect={(c) => setHomeCurrency(c as FiatCode)}
-            title="Display currency"
-            codes={["AED", "USD", "EUR"]}
-          />
+
+          {/* Original-style small dropdown — pops out right under the
+              currency code; pick a currency and it closes immediately. */}
+          {showCurrencyMenu && menuPos &&
+            createPortal(
+              <>
+                <button
+                  aria-label="Close currency menu"
+                  className="fixed inset-0 z-[60] cursor-default"
+                  onClick={() => setShowCurrencyMenu(false)}
+                />
+                <div
+                  role="menu"
+                  aria-label="Display currency"
+                  className="rdp-menu-in fixed z-[61] w-[150px] overflow-hidden rounded-[16px] border border-[var(--rdp-border)] bg-[var(--rdp-card-bg,var(--rdp-surface))] py-[5px] shadow-[0_14px_38px_rgba(0,0,0,0.30)]"
+                  style={{ top: menuPos.top, left: menuPos.left }}
+                >
+                  {(["AED", "USD", "EUR"] as const).map((c) => {
+                    const Badge =
+                      c === "AED" ? AedBadge : c === "USD" ? UsdBadge : EurBadge;
+                    return (
+                      <button
+                        key={c}
+                        role="menuitemradio"
+                        aria-checked={homeCurrency === c}
+                        onClick={() => {
+                          setHomeCurrency(c);
+                          setShowCurrencyMenu(false);
+                        }}
+                        className="flex w-full items-center gap-[10px] px-[14px] py-[9px] text-left active:opacity-70"
+                      >
+                        <Badge size={22} />
+                        <span className="flex-1 text-[14.5px] font-semibold text-[var(--rdp-text)]">
+                          {c}
+                        </span>
+                        {homeCurrency === c && (
+                          <Check
+                            className="h-[15px] w-[15px] shrink-0 text-[#009393]"
+                            strokeWidth={2.6}
+                          />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </>,
+              document.body
+            )}
         </div>
         <button
           onClick={() => openScreen("deposit")}
