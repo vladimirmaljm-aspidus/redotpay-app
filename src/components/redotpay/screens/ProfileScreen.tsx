@@ -36,7 +36,7 @@ export function ProfileScreen() {
       <header className="safe-top sticky top-0 z-30 rdp-header">
         <div className="relative flex h-[52px] items-center px-4">
           <button
-            onClick={() => useRdp.getState().closeScreen()}
+            onClick={() => useRdp.getState().goBack()}
             aria-label="Back"
             className="flex h-10 w-10 items-center justify-center rounded-full active:bg-[var(--rdp-divider)]"
           >

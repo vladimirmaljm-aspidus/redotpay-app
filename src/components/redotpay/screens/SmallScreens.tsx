@@ -511,7 +511,7 @@ export function ScanScreen() {
       <div className="safe-top sticky top-0 z-30 bg-black/80 backdrop-blur-xl">
         <div className="relative flex h-[52px] items-center px-4">
           <button
-            onClick={() => useRdp.getState().closeScreen()}
+            onClick={() => useRdp.getState().goBack()}
             aria-label="Back"
             className="flex h-10 w-10 items-center justify-center rounded-full active:bg-white/10"
           >

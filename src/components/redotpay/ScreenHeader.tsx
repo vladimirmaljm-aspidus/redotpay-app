@@ -17,8 +17,8 @@ export function ScreenHeader({
   onBack?: () => void;
   actions?: React.ReactNode;
 }) {
-  const closeScreen = useRdp((s) => s.closeScreen);
-  const back = onBack ?? closeScreen;
+  const goBack = useRdp((s) => s.goBack);
+  const back = onBack ?? goBack;
   return (
     <header className="rdp-header safe-top sticky top-0 z-30">
       <div className="relative flex h-[52px] items-center px-4">

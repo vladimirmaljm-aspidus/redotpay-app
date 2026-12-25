@@ -104,13 +104,13 @@ export function CryptoDetailScreen() {
 
 /* ---------- Header: back arrow (+ help circle on withdraw) ---------- */
 function Header({ showHelp }: { showHelp: boolean }) {
-  const closeScreen = useRdp((s) => s.closeScreen);
+  const goBack = useRdp((s) => s.goBack);
   const showToast = useRdp((s) => s.showToast);
   return (
     <header className="safe-top sticky top-0 z-30 rdp-header">
       <div className="flex h-[52px] items-center px-4">
         <button
-          onClick={closeScreen}
+          onClick={goBack}
           aria-label="Back"
           className="flex h-10 w-10 items-center justify-center rounded-full active:bg-[var(--rdp-divider)]"
         >

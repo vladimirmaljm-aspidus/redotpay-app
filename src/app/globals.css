@@ -405,6 +405,12 @@ body {
 .rdp-screen-in {
   animation: rdp-screen-in 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
+/* Suppress the enter animation inside the swipe-back preview layer and
+   on the layer settling right after a committed swipe (no flicker). */
+.rdp-back-preview .rdp-screen-in,
+.rdp-back-preview.rdp-screen-in {
+  animation: none;
+}
 
 @keyframes rdp-pulse-soft {
   0%,

@@ -12,6 +12,16 @@ import type {
   Transaction,
 } from "./types";
 
+/** Snapshot of the stacked-screen state — one entry per navigation step.
+ *  Used by goBack() to restore the previous screen with its context
+ *  (opened transaction / asset / ticket), like a native back stack. */
+interface ScreenSnapshot {
+  screen: ScreenId | null;
+  activeTx: Transaction | null;
+  activeAsset: AssetToken | null;
+  activeTicket: Ticket | null;
+}
+
 interface RdpState {
   /** true until the first /api/data fetch resolves. */
   loading: boolean;
@@ -22,6 +32,8 @@ interface RdpState {
   tab: TabId;
   /** Stacked screen rendered over the tab (null = none). */
   screen: ScreenId | null;
+  /** Back stack — pushed on every openScreen/openAsset/openTicket. */
+  stack: ScreenSnapshot[];
   /** Transaction opened on the detail screens. */
   activeTx: Transaction | null;
   /** Asset opened on the asset-detail screen. */
@@ -56,6 +68,9 @@ interface RdpState {
   refresh: () => Promise<void>;
   setTab: (t: TabId) => void;
   openScreen: (s: ScreenId, tx?: Transaction) => void;
+  /** Go ONE step back in the navigation stack (arrow + iOS swipe). */
+  goBack: () => void;
+  /** Close every stacked screen and return to the tab root. */
   closeScreen: () => void;
   openAsset: (a: AssetToken) => void;
   openTicket: (t: Ticket, screen?: "ticket-detail" | "ticket-status") => void;
@@ -97,12 +112,21 @@ function fallbackCopy(value: string, done: () => void) {
   }
 }
 
+/** Push the current stacked-screen state onto the back stack. */
+function pushSnapshot(set: (p: Partial<RdpState>) => void, get: () => RdpState) {
+  const { screen, activeTx, activeAsset, activeTicket, stack } = get();
+  const next = [...stack, { screen, activeTx, activeAsset, activeTicket }];
+  // Keep the stack bounded — deep flows never exceed a handful anyway.
+  set({ stack: next.slice(-30) });
+}
+
 export const useRdp = create<RdpState>((set, get) => ({
   loading: true,
   data: null,
   unlocked: false,
   tab: "home",
   screen: null,
+  stack: [],
   activeTx: null,
   activeAsset: null,
   activeTicket: null,
@@ -145,13 +169,52 @@ export const useRdp = create<RdpState>((set, get) => ({
   },
 
   setTab: (t) =>
-    set({ tab: t, screen: null, activeTx: null, activeAsset: null, activeTicket: null }),
-  openScreen: (s, tx) => set({ screen: s, activeTx: tx ?? null }),
+    set({
+      tab: t,
+      screen: null,
+      activeTx: null,
+      activeAsset: null,
+      activeTicket: null,
+      stack: [],
+    }),
+  openScreen: (s, tx) => {
+    const cur = get().screen;
+    // Re-opening the same screen just updates the context — no extra history.
+    if (cur !== s) pushSnapshot(set, get);
+    set({ screen: s, activeTx: tx ?? null, activeAsset: null, activeTicket: null });
+  },
+  goBack: () => {
+    const stack = get().stack;
+    if (stack.length > 0) {
+      const prev = stack[stack.length - 1];
+      set({ ...prev, stack: stack.slice(0, -1) });
+    } else {
+      // Nothing on the stack — fall back to the tab root.
+      set({
+        screen: null,
+        activeTx: null,
+        activeAsset: null,
+        activeTicket: null,
+        stack: [],
+      });
+    }
+  },
   closeScreen: () =>
-    set({ screen: null, activeTx: null, activeAsset: null, activeTicket: null }),
-  openAsset: (a) => set({ screen: "asset-detail", activeAsset: a, activeTx: null }),
-  openTicket: (t, screen = "ticket-detail") =>
-    set({ screen, activeTicket: t, activeTx: null, activeAsset: null }),
+    set({
+      screen: null,
+      activeTx: null,
+      activeAsset: null,
+      activeTicket: null,
+      stack: [],
+    }),
+  openAsset: (a) => {
+    if (get().screen !== "asset-detail") pushSnapshot(set, get);
+    set({ screen: "asset-detail", activeAsset: a, activeTx: null, activeTicket: null });
+  },
+  openTicket: (t, screen = "ticket-detail") => {
+    if (get().screen !== screen) pushSnapshot(set, get);
+    set({ screen, activeTicket: t, activeTx: null, activeAsset: null });
+  },
   toggleHideBalance: () => set({ hideBalance: !get().hideBalance }),
   setCardRevealed: (v) => set({ cardRevealed: v }),
   setCardFrozen: (v) => set({ cardFrozen: v }),
